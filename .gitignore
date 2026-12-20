@@ -19,3 +19,14 @@
 
 # macOS metadata.
 .DS_Store
+
+# Python build/cache files and local experiment assets.
+__pycache__/
+*.py[cod]
+*.egg-info/
+/build/
+/dist/
+/artifacts/
+/external/
+/logs/
+/slurm-*.out

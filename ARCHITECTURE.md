@@ -10,20 +10,29 @@ files by `scripts/sync_agent_instructions.py`.
 
 <!-- What the system does, and the path a request or run takes through it. -->
 
-TODO
+A small project package orchestrates bounded checks around pinned RLinf code.
+Local commands use the standard library; the separate GPU worker imports the
+Linux ML/simulator stack only after launch. Research training is not implemented.
 
 ## Modules
 
 <!-- The handful of files or packages that matter, and what each owns. -->
 
-TODO
+- `cli.py`: inventory, source verification, and smoke commands.
+- `doctor.py` / `provenance.py`: hardware/dependency and source/asset records.
+- `smoke.py`: dry-run planning, subprocess wall cap, single-episode tick loop.
+- `gpu_smoke.py`: native RLinf model/environment integration and observations.
+- `scripts/narval/smoke.sbatch`: one-node Slurm entry point.
 
 ## Data and artifacts
 
 <!-- Datasets, generated outputs, checkpoints, schemas. Which are inputs, which
 are derived, and which must never be edited by hand. -->
 
-TODO
+`upstream.lock.json` records audited source revisions and runtime targets.
+`artifacts/` holds ignored run logs, resolved settings, hashes, images, and action
+traces. Large assets and external checkouts belong outside Git. The research
+roadmap is in `SPECS/`; executable preparation tasks are in `TASKS/`.
 
 ## Invariants
 
@@ -31,4 +40,8 @@ TODO
 useful section for an agent: it is where subtle logic gets documented before
 someone "simplifies" it. -->
 
-TODO
+The initial task has eight Panda joint-control actions, nine observed joint
+positions, two RGB cameras, and ten predicted/executed actions per full chunk.
+Native model outputs are already in controller units. Stop each episode at its
+first terminal event, and enforce both interaction and wall-time budgets.
+Simulator-only checks and base-weight loading never count as task competence.

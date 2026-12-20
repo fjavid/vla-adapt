@@ -1,0 +1,24 @@
+{
+  "rlinf": {
+    "url": "https://github.com/RLinf/RLinf.git",
+    "commit": "c663d6f32ecc251ce5c16ca7b09a86a5544bdbdf"
+  },
+  "runtime_targets": {
+    "python": "3.11",
+    "maniskill_git_tag": "v3.0.0b22",
+    "sapien": "3.0.1",
+    "rlinf-openpi": "0.1.1",
+    "jax": "0.5.3",
+    "orbax-checkpoint": "0.11.13"
+  },
+  "reference_dataset": {
+    "repo_id": "RLinf/rlt-maniskill-PegInsertionSide-v1-400-succ",
+    "revision": "2b92d5ef3fe274d30219130133f9e34c7ab91ebf"
+  },
+  "tokenizer": {
+    "repo_id": "RLinf/openpi_tokenizer",
+    "revision": "befaa248e4f82954b625a421658f933dfd1a97a0"
+  },
+  "task_checkpoint": null,
+  "runtime_validation": "pending_narval"
+}

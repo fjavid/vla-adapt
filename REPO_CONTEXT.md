@@ -27,7 +27,12 @@ Do not put feature-specific PRDs or current task instructions here either. Use
 <!-- One or two sentences: what this repository is, and what an agent should be
 careful about. -->
 
-TODO
+Research on RL adaptation of pretrained robot vision-language-action models,
+initially using RLinf, π0.5, and ManiSkill peg insertion. All robot interaction
+is simulated. The likely execution target is the Alliance's Narval cluster;
+connect as `fjavid@narval.alliancecan.ca` with the user available for Duo.
+Current code prepares M0 feasibility checks; it has not established GPU support,
+model competence, or training results.
 
 ## Domain terms
 
@@ -57,11 +62,14 @@ it does not render.
 <!-- Directories agents must not modify without being asked: generated outputs,
 datasets, checkpoints, vendored code. -->
 
-TODO
+Do not change external RLinf source, datasets, or checkpoints implicitly.
+Run outputs go in ignored `artifacts/`. Preserve `SPECS/` and `TASKS/` as project
+documentation. Installed agent instructions and skills remain local and ignored.
 
 ## Commit safety
 
 <!-- Anything unusual about committing here: paths that must never be staged,
 large artifacts, required checks. -->
 
-TODO
+Keep agent setup, `.venv/`, model weights, datasets, generated logs, credentials,
+and Duo codes out of Git. Commit and push only when the user requests it.

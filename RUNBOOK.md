@@ -7,7 +7,11 @@ Commands and operating procedures for this repo.
 <!-- How to get a working environment: interpreter, virtualenv path, install
 command. Agents use the exact interpreter named here. -->
 
-TODO
+Local inventory/tests: `.venv/bin/python` (currently Python 3.9.6), with
+`PYTHONPATH=src`. These commands do not need CUDA or model packages.
+
+The real smoke worker targets Linux/Python 3.11 in an RLinf environment on
+Narval. The local macOS virtualenv must not be copied to the cluster.
 
 ## Tests
 
@@ -16,18 +20,38 @@ agent can choose the cheap one during development and the slow one before a
 handoff. -->
 
 ```bash
-# targeted
-TODO
-
-# full suite (runtime: TODO)
-TODO
+# local suite (seconds; no GPU experiments)
+PYTHONPATH=src .venv/bin/python -m unittest discover -s tests -v
 ```
 
 ## Common tasks
 
 <!-- Build, lint, format, run, evaluate. One line each. -->
 
-TODO
+```bash
+PYTHONPATH=src .venv/bin/python -m vla_adapt.cli doctor --profile smoke
+PYTHONPATH=src .venv/bin/python -m vla_adapt.cli lock-upstream --rlinf /path/to/RLinf
+```
+
+The second command verifies an existing checkout against `upstream.lock.json`;
+it does not download or change upstream code.
+
+## Narval smoke run
+
+Follow [docs/narval.md](docs/narval.md) to prepare the Linux runtime, assets, and
+allocation. `scripts/narval/smoke.sbatch` runs only in a Slurm job. It first
+checks GPU visibility, then launches a bounded simulator or model check.
+
+Local command planning requires no installed RLinf or GPU packages:
+
+```bash
+PYTHONPATH=src .venv/bin/python -m vla_adapt.cli smoke --stage simulator \
+  --rlinf /path/to/RLinf --asset-root /path/to/assets --dry-run
+bash -n scripts/narval/smoke.sbatch
+```
+
+Each actual smoke run needs a new output directory. Run artifacts are ignored.
+The full wall cap includes the worker's imports, hashing, loading, and rollout.
 
 ## Agent instruction check
 
