@@ -1,0 +1,21 @@
+# Local agent setup installed from hedral-labs/mvp_research_agent.
+/.agents/
+/.claude/
+/.codex/
+/.grok/
+/AGENTS.md
+/CLAUDE.md
+/CODEX.md
+/GROK.md
+/GEMINI.md
+/WORKFLOW.md
+/scripts/sync_agent_instructions.py
+
+# Keep project docs trackable: SPECS/, TASKS/, ARCHITECTURE.md,
+# REPO_CONTEXT.md, and RUNBOOK.md.
+
+# Local Python environment.
+.venv/
+
+# macOS metadata.
+.DS_Store
