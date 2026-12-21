@@ -31,8 +31,9 @@ Research on RL adaptation of pretrained robot vision-language-action models,
 initially using RLinf, π0.5, and ManiSkill peg insertion. All robot interaction
 is simulated. The likely execution target is the Alliance's Narval cluster;
 connect as `fjavid@narval.alliancecan.ca` with the user available for Duo.
-Current code prepares M0 feasibility checks; it has not established GPU support,
-model competence, or training results.
+Current code supports M0 feasibility checks. A bounded simulator-only run has
+passed on one Narval A100, including both camera views. Model compatibility,
+model competence, and training remain unverified.
 
 ## Domain terms
 

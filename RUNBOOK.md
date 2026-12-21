@@ -39,10 +39,12 @@ it does not download or change upstream code.
 ## Narval smoke run
 
 The deployed checkout is `/home/fjavid/projects/def-mmehride/fjavid/vla-adapt`.
-Use `def-mmehride_gpu` for GPU jobs. `module load python/3.11.5` was verified for
-the lightweight checks; the separate ML runtime still needs installation.
-Pinned RLinf source is in `external/RLinf` inside that checkout. See
-[M0 status](reports/M0_status.md) for the first GPU inventory evidence.
+Use `def-mmehride_gpu` for GPU jobs and `module load python/3.11.5` with
+`StdEnv/2023`. The checkout's `.venv/bin/python` has the simulator runtime;
+`requirements/narval-simulator.txt` records its resolved versions. OpenPI and
+the training runtime remain pending. Pinned RLinf source is in `external/RLinf`
+and assets are in `artifacts/assets`. See [M0 status](reports/M0_status.md) for
+the successful 20-tick GPU check and its limitations.
 
 Follow [docs/narval.md](docs/narval.md) to prepare the Linux runtime, assets, and
 allocation. `scripts/narval/smoke.sbatch` runs only in a Slurm job. It first

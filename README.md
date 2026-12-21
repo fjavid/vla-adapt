@@ -2,8 +2,8 @@
 
 Simulation research on adapting a frozen vision-language-action model to
 unfamiliar robot dynamics. The [research spec](SPECS/vla_rl_research_implementation_plan.md)
-describes the broader study. Current work prepares the first Narval feasibility
-run; there are no training results or established GPU requirements yet.
+describes the broader study. A 20-step simulator check has passed on Narval,
+including both camera views. Model loading and training remain pending.
 
 Local inventory and tests need only Python 3.9+:
 
@@ -18,4 +18,4 @@ The GPU runtime targets Linux/Python 3.11 and the audited RLinf revision. See
 
 The [Narval handoff](docs/narval.md) covers offline assets, dry runs, and the
 bounded Slurm smoke job. See [M0 status](reports/M0_status.md) for what remains
-unverified. Preparation code does not establish that one A100 is sufficient.
+unverified. Model and training memory requirements remain unmeasured.

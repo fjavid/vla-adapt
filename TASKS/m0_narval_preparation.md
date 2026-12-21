@@ -14,7 +14,9 @@ Local completion is readiness for cluster validation, not completion of M0.
 ## Global constraints
 
 - Style: `mvp`. Codex implements; Claude independently reviews each batch.
-- Simulation only. No training, large asset downloads, or job submission here.
+- Simulation only. The local batches excluded downloads and jobs. The user
+  subsequently authorized installing the Narval simulator runtime/assets and
+  running the bounded GPU check. Training remains outside this task.
 - Use RLinf commit `c663d6f32ecc251ce5c16ca7b09a86a5544bdbdf`, verified with Git.
 - Inspect source before using its interfaces. Preserve the joint-control task.
 - Separate simulator checks, base-model compatibility, and task-trained runs.
@@ -79,6 +81,9 @@ PhysX cache before linking shared assets; resolve its layout during Narval setup
   initial review. A final source check found the native SAPIEN cache requirement.
 - 2026-12-20: Batch 2 fix 1 by Codex, re-reviewed by Claude; no blockers.
   Nine tests passed, including the native-cache regression. No further fixes.
+- 2026-12-21: Remote simulator validation and timeout correction by Codex,
+  reviewed by Claude; no blockers and zero review-driven fixes. Nine tests
+  passed locally and on Narval; GPU job `12902757` passed the 20-tick check.
 
 ## Final acceptance criteria
 
@@ -87,11 +92,30 @@ PhysX cache before linking shared assets; resolve its layout during Narval setup
 - [x] Missing checkpoint/runtime assets and unverified GPU behavior are explicit.
 - [x] No remote connection or GPU job was started before the handoff notice.
 
-## Remote acceptance, still pending after local preparation
+## Remote simulator validation
+
+Status: GPU validation and independent review passed. Codex implemented;
+Claude reviewed with no blockers.
+
+Install the simulator subset in project storage, stage the PhysX library for
+offline compute nodes, run the existing single-environment 20-tick check, and
+inspect both rendered cameras. Record resolved packages and actual failures.
+The first Narval smoke attempt hit the 20-second PyTorch preflight timeout;
+a diagnostic measured successful PyTorch/CUDA initialization in 23.8 seconds.
+Increase that probe to 120 seconds while preserving the 600-second worker cap.
+No checkpoint downloads, learned-policy claims, or training are part of this run.
+
+Job `12902757` completed all 20 ticks with the expected observations/actions;
+both camera views were visually checked. Package versions are recorded in
+`requirements/narval-simulator.txt`. See `reports/M0_status.md` for evidence,
+the failed first attempt, and the limits of these results.
+
+## Remote acceptance
 
 - [x] Confirm account/allocation, filesystem paths, modules, driver, and GPU access.
   Completed on Narval; job `12895142` recorded an A100 and NVIDIA Vulkan device.
-- [ ] Install and freeze the compatible Linux runtime; stage tokenizer/PhysX assets.
-- [ ] Run headless simulator rendering in an allocated GPU job.
+- [x] Install/freeze the simulator subset and stage the native PhysX cache.
+- [ ] Install the model runtime and stage the tokenizer.
+- [x] Run headless simulator rendering in an allocated GPU job.
 - [ ] Obtain/prepare compatible weights and normalization with recorded provenance.
 - [ ] Run a real model rollout and record memory, time, and observed behavior.

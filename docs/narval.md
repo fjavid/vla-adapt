@@ -1,8 +1,8 @@
 # First run on Narval
 
-This is the M0 handoff, not a validated installation recipe or training launch.
-Local tests exercise orchestration. A real GPU job must establish rendering,
-checkpoint compatibility, and memory requirements. No cluster jobs have run yet.
+This is the M0 handoff. See [the status report](../reports/M0_status.md) for
+completed Narval checks and their limits. Simulator checks do not establish
+checkpoint compatibility, model memory requirements, or task competence.
 
 ## 1. Connect and inspect
 
@@ -31,6 +31,38 @@ The target is Python 3.11, RLinf/OpenPI, ManiSkill v3.0.0b22, and SAPIEN 3.0.1.
 Confirm CUDA-driver and Vulkan availability before selecting modules or an
 Apptainer image. A100 CUDA support does not by itself prove renderer support.
 
+The simulator-only environment on Narval uses `StdEnv/2023`, `python/3.11.5`,
+and a separate `.venv` in `/home/fjavid/projects/def-mmehride/fjavid/vla-adapt`.
+The setup below uses the package versions captured after the successful run:
+
+```bash
+module load python/3.11.5
+export VLA_REPO=/home/fjavid/projects/def-mmehride/fjavid/vla-adapt
+cd "$VLA_REPO"
+export UV_CACHE_DIR="$VLA_REPO/artifacts/uv-cache"
+# Create only if this environment does not already exist.
+uv venv --python "$(command -v python)" .venv
+export VLA_PYTHON="$VLA_REPO/.venv/bin/python"
+uv pip install --python "$VLA_PYTHON" --only-binary :all: \
+  --constraint requirements/narval-simulator.txt \
+  --default-index https://download.pytorch.org/whl/cu126 \
+  'torch==2.7.1' 'torchvision==0.22.1'
+# This small pure-Python package has no compatible wheel.
+uv pip install --python "$VLA_PYTHON" --constraint requirements/narval-simulator.txt \
+  'antlr4-python3-runtime==4.9.3'
+uv pip install --python "$VLA_PYTHON" --only-binary :all: \
+  --requirement requirements/narval-simulator.txt
+uv pip check --python "$VLA_PYTHON"
+uv pip freeze --python "$VLA_PYTHON" > artifacts/narval-simulator-freeze.txt
+```
+
+This installs binary native dependencies and builds only the pure-Python ANTLR
+package. It does not install OpenPI or the full RLinf training stack. The
+resolved package list is saved in `requirements/narval-simulator.txt` and
+alongside the run artifacts. These pins cover the simulator environment only.
+Torch 2.7.1 was selected to match OpenPI 0.1.1's later requirement. Model-runtime
+compatibility still needs its own validation.
+
 Fetch the audited source into a new directory on internet-enabled storage:
 
 ```bash
@@ -40,7 +72,7 @@ git -C "$RLINF_ROOT" fetch --depth=1 https://github.com/RLinf/RLinf.git c663d6f3
 git -C "$RLINF_ROOT" checkout --detach FETCH_HEAD
 ```
 
-The upstream installer entry point is:
+For the later model stage, the upstream installer entry point is:
 
 ```bash
 # Review against the cluster environment before running. It installs large dependencies.
@@ -143,13 +175,15 @@ PYTHONPATH=src "$VLA_PYTHON" -m vla_adapt.cli smoke --stage simulator \
 First check the real simulator, with zero controller inputs and no model:
 
 ```bash
-sbatch --account=YOUR_ALLOCATION scripts/narval/smoke.sbatch --stage simulator
+export RLINF_ROOT="$VLA_REPO/external/RLinf"
+export VLA_ASSET_ROOT="$VLA_REPO/artifacts/assets"
+sbatch --account=def-mmehride_gpu scripts/narval/smoke.sbatch --stage simulator
 ```
 
 Then check the selected real model:
 
 ```bash
-sbatch --account=YOUR_ALLOCATION scripts/narval/smoke.sbatch --stage model \
+sbatch --account=def-mmehride_gpu scripts/narval/smoke.sbatch --stage model \
   --checkpoint /path/to/compatible/actor --checkpoint-kind stage1 \
   --norm-stats /path/to/matching/norm_stats.json
 ```
@@ -160,6 +194,10 @@ RAM, and 15 minutes. These are test requests, not measured requirements. The
 worker defaults to 20 control ticks and a 600-second wall cap, including hashing,
 imports, model loading, and rollout. A timeout is an incomplete run (exit 124).
 No optimizer or training loop runs.
+
+The separate preflight allows 120 seconds for a cold PyTorch import/CUDA probe;
+other inventory commands retain a 20-second limit. All steps are also bounded
+by the Slurm job's 15-minute allocation.
 
 ## 5. Inspect evidence
 

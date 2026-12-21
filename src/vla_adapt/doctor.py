@@ -11,11 +11,11 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 
-def probe(command):
+def probe(command, timeout=20):
     if shutil.which(command[0]) is None:
         return {"status": "missing", "command": command}
     try:
-        result = subprocess.run(command, capture_output=True, text=True, timeout=20)
+        result = subprocess.run(command, capture_output=True, text=True, timeout=timeout)
     except subprocess.TimeoutExpired:
         return {"status": "timeout", "command": command}
     return {
@@ -56,12 +56,13 @@ def inventory(require_gpu=False):
         "gpu_feasibility": "not_tested",
     }
     if require_gpu:
+        # Cold imports from the cluster's shared filesystem can exceed 20 seconds.
         report["torch_cuda"] = probe([sys.executable, "-c", (
             "import json, torch; "
             "available = torch.cuda.is_available(); "
             "print(json.dumps({'available': available, 'torch': torch.__version__, "
             "'cuda': torch.version.cuda, 'count': torch.cuda.device_count()})); "
             "raise SystemExit(0 if available else 1)"
-        )])
+        )], timeout=120)
         report["status"] = "gpu_visible" if report["torch_cuda"]["status"] == "ok" else "blocked"
     return report
