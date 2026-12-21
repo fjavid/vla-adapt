@@ -89,8 +89,9 @@ PhysX cache before linking shared assets; resolve its layout during Narval setup
 
 ## Remote acceptance, still pending after local preparation
 
-- Confirm account/allocation, filesystem paths, modules, driver, and GPU access.
-- Install and freeze the compatible Linux runtime; stage tokenizer/PhysX assets.
-- Run headless simulator rendering in an allocated GPU job.
-- Obtain/prepare compatible weights and normalization with recorded provenance.
-- Run a real model rollout and record memory, time, and observed behavior.
+- [x] Confirm account/allocation, filesystem paths, modules, driver, and GPU access.
+  Completed on Narval; job `12895142` recorded an A100 and NVIDIA Vulkan device.
+- [ ] Install and freeze the compatible Linux runtime; stage tokenizer/PhysX assets.
+- [ ] Run headless simulator rendering in an allocated GPU job.
+- [ ] Obtain/prepare compatible weights and normalization with recorded provenance.
+- [ ] Run a real model rollout and record memory, time, and observed behavior.
