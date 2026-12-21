@@ -24,6 +24,11 @@ handoff. -->
 PYTHONPATH=src .venv/bin/python -m unittest discover -s tests -v
 ```
 
+The three data-runtime tests skip locally when NumPy, Polars, or Pillow are
+absent. The Narval inference environment runs all tests, including synthetic
+dataset validation. See [demonstration validation](docs/demonstrations.md) for
+the pinned download and offline CPU Slurm job.
+
 ## Common tasks
 
 <!-- Build, lint, format, run, evaluate. One line each. -->

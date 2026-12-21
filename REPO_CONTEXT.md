@@ -35,6 +35,9 @@ Current code supports M0 feasibility checks. Simulator rendering and a bounded
 official π0.5 base-model rollout have passed on one Narval A100. The base uses
 the intended Panda interface but is not task-trained. Insertion competence and
 training remain unverified.
+The pinned 400-episode demonstration dataset has passed stored-data validation;
+whole-episode partitions and train-only normalization are frozen in `manifests/`.
+Physical action checks and native training-loader integration remain pending.
 
 ## Domain terms
 

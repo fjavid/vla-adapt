@@ -21,3 +21,8 @@ The [Narval handoff](docs/narval.md) covers offline assets, dry runs, and the
 bounded Slurm smoke job. See [M0 status](reports/M0_status.md) for what remains
 unverified. The [π0.5 setup](docs/pi05_on_narval.md) records the model environment
 and checkpoint conversion. Training memory requirements remain unmeasured.
+
+[Demonstration validation](docs/demonstrations.md) describes the pinned dataset,
+whole-episode splits, and training-only normalization for the next stage.
+All 400 episodes passed stored-data validation on Narval; see
+[M1 status](reports/M1_status.md) for evidence and the remaining foundation work.

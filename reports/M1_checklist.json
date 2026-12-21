@@ -1,0 +1,31 @@
+{
+  "milestone": "M1",
+  "status": "partial",
+  "updated": "2026-12-21",
+  "checks": {
+    "pinned_demonstration_integrity": "passed",
+    "whole_episode_partitions": "passed",
+    "training_frames_only_normalization": "passed",
+    "physical_action_contract": "not_complete",
+    "normalization_round_trip": "not_run",
+    "native_training_loader_split_and_window_boundaries": "not_run",
+    "online_evaluation_seed_manifest": "not_created",
+    "reward_termination_evaluator": "not_implemented",
+    "learner_update_profile": "not_run"
+  },
+  "evidence": {
+    "narval_job_id": "12906906",
+    "slurm_state": "COMPLETED",
+    "exit_code": "0:0",
+    "episodes": 400,
+    "frames": 28681,
+    "images_decoded": 57362,
+    "source_manifest": "manifests/insertion_demonstrations_source.json",
+    "split_manifest": "manifests/insertion_demonstrations_split.json",
+    "training_normalization": "manifests/insertion_train_norm_stats.json",
+    "full_validation_report": "artifacts/data-validation-12906906/validation.json"
+  },
+  "training_run": false,
+  "layout_disjointness_verified": false,
+  "demonstration_success_reverified": false
+}

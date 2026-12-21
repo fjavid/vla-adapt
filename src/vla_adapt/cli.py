@@ -26,7 +26,20 @@ def main(argv=None):
     smoke = commands.add_parser("smoke", help="Run one bounded simulator/model check")
     add_arguments(smoke)
 
+    data = commands.add_parser("validate-data", help="Validate insertion demos and freeze episode splits")
+    data.add_argument("--task", choices=["insertion"], default="insertion")
+    data.add_argument("--dataset", type=Path, required=True)
+    data.add_argument("--manifest", type=Path,
+                      default=Path("manifests/insertion_demonstrations_source.json"))
+    data.add_argument("--output", type=Path, required=True)
+
     args = parser.parse_args(argv)
+    if args.command == "validate-data":
+        from .demonstrations import validate_dataset
+        report = validate_dataset(args.dataset, args.manifest, args.output)
+        print(json.dumps({"status": report["status"], "episodes": report["episodes"],
+                          "frames": report["frames"], "output": str(args.output)}))
+        return 0
     if args.command == "smoke":
         return run_smoke(args)
     if args.command == "doctor":

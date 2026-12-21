@@ -18,11 +18,14 @@ Linux ML/simulator stack only after launch. Research training is not implemented
 
 <!-- The handful of files or packages that matter, and what each owns. -->
 
-- `cli.py`: inventory, source verification, and smoke commands.
+- `cli.py`: inventory, source verification, smoke, and demonstration validation.
 - `doctor.py` / `provenance.py`: hardware/dependency and source/asset records.
 - `smoke.py`: dry-run planning, subprocess wall cap, single-episode tick loop.
 - `gpu_smoke.py`: native RLinf model/environment integration and observations.
 - `scripts/narval/smoke.sbatch`: one-node Slurm entry point.
+- `demonstrations.py`: pinned source integrity, complete-episode partitions,
+  image/numeric checks, and train-only normalization; imports CPU data packages
+  only when validating a dataset.
 
 ## Data and artifacts
 
@@ -33,6 +36,7 @@ are derived, and which must never be edited by hand. -->
 `artifacts/` holds ignored run logs, resolved settings, hashes, images, and action
 traces. Large assets and external checkouts belong outside Git. The research
 roadmap is in `SPECS/`; executable preparation tasks are in `TASKS/`.
+Small source/split/normalization manifests are tracked under `manifests/`.
 
 ## Invariants
 
@@ -45,3 +49,6 @@ positions, two RGB cameras, and ten predicted/executed actions per full chunk.
 Native model outputs are already in controller units. Stop each episode at its
 first terminal event, and enforce both interaction and wall-time budgets.
 Simulator-only checks and base-weight loading never count as task competence.
+Demonstration partitions contain whole episodes. Fit controlled-experiment
+normalization on training frames only; preserve the separate upstream reference
+statistics used for the compatibility smoke run.
