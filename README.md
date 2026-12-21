@@ -2,8 +2,9 @@
 
 Simulation research on adapting a frozen vision-language-action model to
 unfamiliar robot dynamics. The [research spec](SPECS/vla_rl_research_implementation_plan.md)
-describes the broader study. A 20-step simulator check has passed on Narval,
-including both camera views. Model loading and training remain pending.
+describes the broader study. The official π0.5 base model has loaded on Narval
+and completed a 20-step simulator check with valid actions. Task-specific
+fine-tuning and training remain pending; this is not an insertion-skill result.
 
 Local inventory and tests need only Python 3.9+:
 
@@ -18,4 +19,5 @@ The GPU runtime targets Linux/Python 3.11 and the audited RLinf revision. See
 
 The [Narval handoff](docs/narval.md) covers offline assets, dry runs, and the
 bounded Slurm smoke job. See [M0 status](reports/M0_status.md) for what remains
-unverified. Model and training memory requirements remain unmeasured.
+unverified. The [π0.5 setup](docs/pi05_on_narval.md) records the model environment
+and checkpoint conversion. Training memory requirements remain unmeasured.

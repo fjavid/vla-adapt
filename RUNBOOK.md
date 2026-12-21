@@ -41,8 +41,10 @@ it does not download or change upstream code.
 The deployed checkout is `/home/fjavid/projects/def-mmehride/fjavid/vla-adapt`.
 Use `def-mmehride_gpu` for GPU jobs and `module load python/3.11.5` with
 `StdEnv/2023`. The checkout's `.venv/bin/python` has the simulator runtime;
-`requirements/narval-simulator.txt` records its resolved versions. OpenPI and
-the training runtime remain pending. Pinned RLinf source is in `external/RLinf`
+`requirements/narval-simulator.txt` records its resolved versions. The separate
+inference runtime is `artifacts/venvs/pi05/bin/python`; its setup and checkpoint
+conversion are in [docs/pi05_on_narval.md](docs/pi05_on_narval.md). Training
+dependencies remain incomplete. Pinned RLinf source is in `external/RLinf`
 and assets are in `artifacts/assets`. See [M0 status](reports/M0_status.md) for
 the successful 20-tick GPU check and its limitations.
 

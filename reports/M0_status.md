@@ -1,8 +1,8 @@
 # M0: feasibility status
 
-Status: the bounded simulator check passed on Narval, including both camera
-views and the observation/action contract. Model loading and rollout remain
-pending, so M0 is not complete.
+Status: simulator rendering and the official π0.5 base-model loading/rollout
+gate have passed on Narval. Task-trained checkpoint availability, insertion
+competence, and learner-update profiling remain unverified. No training ran.
 
 Implemented: dependency-free inventory, upstream Git verification, a bounded
 simulator/model smoke worker, offline asset checks, and a Slurm job template.
@@ -31,8 +31,8 @@ PhysX cache was absent on Narval and has now been linked to project storage
 without overwriting an existing cache.
 Test fixtures are not VLA performance evidence.
 
-Not established: compatibility of the full model/training stack, compatible
-checkpoint availability, model memory fit, insertion competence, or learning.
+Not established: compatibility of the full training stack, a task-trained
+checkpoint, training memory requirements, insertion competence, or learning.
 
 At the local-preparation handoff, changes were unstaged and uncommitted. The user
 subsequently authorized committing/pushing the reviewed code and connecting to
@@ -111,7 +111,71 @@ list dry run reported no changes. Claude independently reviewed the correction,
 package pins, documentation, and copied evidence with no blockers and zero
 review-driven fixes.
 
-Next executable step:
-install the compatible OpenPI runtime and identify a checkpoint with matching
-Panda joint-control normalization, then run the separately bounded model check.
-No training has been started.
+The next stage was the separately bounded base-model check recorded below.
+
+## Narval base-model check, 2026-12-21
+
+- Preserved the simulator `.venv`; installed a separate inference environment
+  at `artifacts/venvs/pi05`. Its 211 resolved packages are pinned in
+  `requirements/narval-pi05-inference.txt`. Main additions are OpenPI 0.1.1,
+  JAX/JAXlib 0.5.3, Orbax 0.11.13, Flax 0.10.2, the RLinf Transformers 4.53.2
+  distribution, and Ray 2.47.1. JAX uses CPU; PyTorch retains CUDA 12.6.
+- The full OpenPI dependency request initially failed the wheel-only resolver
+  through LeRobot's input-device dependencies and version constraints. The
+  selected inference path does not use LeRobot or Gym-Aloha, so those packages
+  were omitted. `uv pip check` explicitly reports these two missing declared
+  dependencies. Imports and the actual inference path passed; this environment
+  is not validated for data collection or training.
+- Downloaded all 29 files of the official
+  `gs://openpi-assets/checkpoints/pi05_base` checkpoint: 12,441,749,581 bytes.
+  `manifests/pi05_base_source.json` pins object generations, sizes, and CRC32C.
+  Every file passed its size/CRC32C checks; SHA-256 digests were also recorded in
+  `artifacts/checkpoints/pi05_base_jax/source_manifest.json`.
+- Tokenizer and reference normalization came from the revisions already pinned
+  in `upstream.lock.json`. Their hashes are now recorded there. The nine-state,
+  eight-action stats configure the intended Panda interface; they are not
+  represented as the base checkpoint's task-specific training statistics.
+- CPU conversion job `12903746` completed in 2 minutes 7 seconds, exit `0:0`.
+  The runtime-import check passed. The clean pinned RLinf `jax_to_openpi`
+  converter produced a 13,413,809,816-byte fp32 safetensors file with SHA-256
+  `f6391204c480d6c54d31d63601e7963ef23301157df052a4b8183e7b019ce2f1`.
+  It used the intended ten-step horizon and 32-wide network output; the adapter
+  exposes eight controller actions. Slurm batch MaxRSS was 42,957,768 KiB.
+- GPU job `12903974` completed in 1 minute 52 seconds, exit `0:0`. It used one
+  A100, four CPUs, and 64 GiB host RAM under the existing 15-minute allocation.
+  The worker completed in 99.22 seconds under its 600-second cap. Commands and
+  paths are documented in `docs/pi05_on_narval.md`.
+- The worker loaded the 3.35-billion-parameter π0.5 base using RLinf's selective
+  bf16/fp32 precision. RLT, expert takeover, gradient computation, and PyTorch
+  model compilation were disabled. RLinf loaded the base model without error.
+  The GPU worker was unchanged from project commit `49b3b6e`.
+- Two model calls produced ten actions each. All 20 ticks executed, all 160
+  issued action values were finite and within controller bounds, and at least
+  one action value was nonzero. No values were clipped. The run stopped at the
+  interaction cap with reward zero and no insertion success or terminal event.
+  This establishes base-model compatibility, not policy competence.
+- Environment construction/reset took 10.45 seconds; model construction/loading
+  and GPU transfer took 34.07 seconds. The first inference took 6.425 seconds
+  and the second 0.195 seconds; the complete rollout took 8.15 seconds. These
+  two calls are startup observations, not a stable latency benchmark. Import
+  and hash work is included in the total worker time, not all in model-load time.
+- Peak PyTorch allocated/reserved GPU memory was 7,140,939,776 / 7,314,866,176
+  bytes. These values exclude external Vulkan/PhysX allocations. Slurm batch
+  MaxRSS was 19,487,036 KiB. This proves the tested inference setup ran on one
+  A100; it does not size training or establish a smaller-GPU requirement.
+- Evidence is in `artifacts/narval-12903974/`, `artifacts/pi05-accounting.txt`,
+  `artifacts/convert-12903746.log`, and the checkpoint manifests. Text records
+  were copied locally for independent review; weights and original images stay
+  on Narval. The Vulkan ICD fallback and Gymnasium deprecation warnings remain.
+- Nine tests passed locally and in the Narval inference environment; shell
+  syntax checks passed. Installing the frozen inference requirements in dry-run
+  mode reported no changes. The saved model trace was
+  separately checked for 20 consecutive ticks, eight actions per tick, finite
+  bounded values, frozen-model ownership, and no terminal event.
+- Claude independently reviewed the preparation scripts, package pins,
+  manifests, documentation, and copied evidence with no blockers and zero
+  review-driven fixes. Model weights and generated artifacts remain outside Git.
+
+Next executable step: prepare and validate the insertion demonstrations and
+training/evaluation splits, then establish a task-trained reference policy.
+The full training environment and a bounded learner update still need validation.

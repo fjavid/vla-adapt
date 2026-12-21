@@ -84,6 +84,9 @@ PhysX cache before linking shared assets; resolve its layout during Narval setup
 - 2026-12-21: Remote simulator validation and timeout correction by Codex,
   reviewed by Claude; no blockers and zero review-driven fixes. Nine tests
   passed locally and on Narval; GPU job `12902757` passed the 20-tick check.
+- 2026-12-21: Base-model preparation and validation by Codex, reviewed by Claude;
+  no blockers and zero review-driven fixes. CPU conversion and GPU model jobs
+  passed, along with nine tests locally and in the Narval inference runtime.
 
 ## Final acceptance criteria
 
@@ -115,7 +118,31 @@ the failed first attempt, and the limits of these results.
 - [x] Confirm account/allocation, filesystem paths, modules, driver, and GPU access.
   Completed on Narval; job `12895142` recorded an A100 and NVIDIA Vulkan device.
 - [x] Install/freeze the simulator subset and stage the native PhysX cache.
-- [ ] Install the model runtime and stage the tokenizer.
+- [x] Install the inference runtime and stage the tokenizer.
 - [x] Run headless simulator rendering in an allocated GPU job.
-- [ ] Obtain/prepare compatible weights and normalization with recorded provenance.
-- [ ] Run a real model rollout and record memory, time, and observed behavior.
+- [x] Obtain/prepare base weights and task-interface normalization with provenance.
+  This does not establish a task-trained checkpoint or its matching training stats.
+- [x] Run a real model rollout and record memory, time, and observed behavior.
+
+## Base-model compatibility validation
+
+Status: GPU check and independent review passed. Codex implemented; Claude
+reviewed with no blockers. Authorized by the user after the simulator check.
+
+Scope: prepare an isolated inference environment, stage the official π0.5 JAX
+base with fixed GCS object generations/checksums, convert it using the pinned
+RLinf converter, and run the existing bounded 20-tick model check on Narval.
+Use the pinned reference dataset's nine-state/eight-action normalization to
+exercise the intended Panda interface. These stats do not establish that the
+base weights were trained for this task. Disable RLT modules and expert takeover.
+
+Record conversion provenance, hashes, actual model loading/inference time and
+memory, and the action trace. Preserve the working simulator environment.
+Codex implements; Claude reviews changes before commit/push. No training or
+insertion-performance claim is in scope.
+
+CPU conversion job `12903746` and GPU model job `12903974` completed with exit
+`0:0`. The model generated two ten-action chunks and executed all 20 ticks with
+finite actions and no clipping. Package pins, original object generations,
+source checksums, converted weight hashes, and measured timings/memory are saved.
+The base model did not insert the peg. See `reports/M0_status.md` for details.

@@ -31,9 +31,10 @@ Research on RL adaptation of pretrained robot vision-language-action models,
 initially using RLinf, π0.5, and ManiSkill peg insertion. All robot interaction
 is simulated. The likely execution target is the Alliance's Narval cluster;
 connect as `fjavid@narval.alliancecan.ca` with the user available for Duo.
-Current code supports M0 feasibility checks. A bounded simulator-only run has
-passed on one Narval A100, including both camera views. Model compatibility,
-model competence, and training remain unverified.
+Current code supports M0 feasibility checks. Simulator rendering and a bounded
+official π0.5 base-model rollout have passed on one Narval A100. The base uses
+the intended Panda interface but is not task-trained. Insertion competence and
+training remain unverified.
 
 ## Domain terms
 
@@ -73,4 +74,6 @@ documentation. Installed agent instructions and skills remain local and ignored.
 large artifacts, required checks. -->
 
 Keep agent setup, `.venv/`, model weights, datasets, generated logs, credentials,
-and Duo codes out of Git. Commit and push only when the user requests it.
+and Duo codes out of Git. The user has authorized necessary scripts/tests and
+committing/pushing independently reviewed project changes to `origin/main`
+without repeated confirmation. Ask before destructive actions or force pushes.

@@ -13,12 +13,27 @@
   },
   "reference_dataset": {
     "repo_id": "RLinf/rlt-maniskill-PegInsertionSide-v1-400-succ",
-    "revision": "2b92d5ef3fe274d30219130133f9e34c7ab91ebf"
+    "revision": "2b92d5ef3fe274d30219130133f9e34c7ab91ebf",
+    "norm_stats_file": "norm_stats.json",
+    "norm_stats_sha256": "d5d6a96be65d2066b6dc0fd547e2eeb25473ea32558e819bbddd78f811aadfbd"
   },
   "tokenizer": {
     "repo_id": "RLinf/openpi_tokenizer",
-    "revision": "befaa248e4f82954b625a421658f933dfd1a97a0"
+    "revision": "befaa248e4f82954b625a421658f933dfd1a97a0",
+    "sha256": "8986bb4f423f07f8c7f70d0dbe3526fb2316056c17bae71b1ea975e77a168fc6"
+  },
+  "base_checkpoint": {
+    "source": "gs://openpi-assets/checkpoints/pi05_base",
+    "source_manifest": "manifests/pi05_base_source.json",
+    "source_manifest_sha256": "6edc97424a488a8e409330487e63a5dd41b4ec39d74f412610e3926dfbbb7c03",
+    "conversion": "rlinf.utils.ckpt_convertor.openpi.convert --mode jax_to_openpi",
+    "action_dim": 32,
+    "action_horizon": 10,
+    "max_token_len": 200,
+    "converted_weights_bytes": 13413809816,
+    "converted_weights_sha256": "f6391204c480d6c54d31d63601e7963ef23301157df052a4b8183e7b019ce2f1",
+    "validation_scope": "base-model loading and target-task interface only; not task-trained"
   },
   "task_checkpoint": null,
-  "runtime_validation": "pending_narval"
+  "runtime_validation": "narval_simulator_and_base_model_smoke_passed"
 }

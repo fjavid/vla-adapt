@@ -31,6 +31,9 @@ The target is Python 3.11, RLinf/OpenPI, ManiSkill v3.0.0b22, and SAPIEN 3.0.1.
 Confirm CUDA-driver and Vulkan availability before selecting modules or an
 Apptainer image. A100 CUDA support does not by itself prove renderer support.
 
+For the separate base-model inference environment and official checkpoint
+conversion, follow [the π0.5 setup](pi05_on_narval.md).
+
 The simulator-only environment on Narval uses `StdEnv/2023`, `python/3.11.5`,
 and a separate `.venv` in `/home/fjavid/projects/def-mmehride/fjavid/vla-adapt`.
 The setup below uses the package versions captured after the successful run:
