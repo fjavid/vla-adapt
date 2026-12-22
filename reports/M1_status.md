@@ -2,11 +2,12 @@
 
 Updated 2026-12-22. Pinned demonstrations, physical action/transform checks, and
 native loader partition/window checks passed on Narval. Fixed evaluation and one
-action-expert SFT update also passed. This completes the
+action-expert SFT update also passed. A 16-update SFT run and exact fresh-process
+checkpoint continuation passed in job `13000734`. This completes the
 validation scope in `TASKS/m1_demonstration_validation.md` and the runtime checks
 in `TASKS/m1_action_and_loader_validation.md`, not the full M1 milestone or T03
-episode storage contract. One diagnostic optimizer update has run; full training
-has not started. The new work is in `TASKS/m1_evaluation_and_learner_probe.md`.
+episode storage contract. Full task training has not started. The latest work is
+in `TASKS/m1_sft_checkpoint_smoke.md`.
 
 ## Observed results
 
@@ -112,8 +113,13 @@ one training example, with all backbone parameters unchanged and 17.41 GiB peak
 allocated GPU memory. This does not establish full-model fine-tuning feasibility,
 an insertion-skilled reference checkpoint, or a full training pipeline.
 
-Remaining work includes bounded task preparation with checkpoint/resume and
-validation-based selection, full transition storage/replay and actual RL target
+The [SFT checkpoint smoke](sft_checkpoint_smoke.md) saved checkpoints at updates
+8 and 16, then exactly reproduced updates 9–16 in a fresh process. It preserved
+all frozen parameters and the source checkpoint. This validates bounded native
+SFT persistence, not insertion competence, evaluation loading, or RL resume.
+
+Remaining work includes task preparation with validation-based selection,
+full transition storage/replay and actual RL target
 tests, and broader reproducibility checks. M1 stays partial. The progress record is
 [M1_checklist.json](M1_checklist.json).
 
@@ -125,4 +131,6 @@ Claude independently reviewed the loader implementation and final evidence:
 no blockers, ready to commit; zero review-driven fixes.
 Claude reviewed the fixed evaluator and final evidence with no blockers.
 Claude independently reviewed the one-update learner probe and evidence:
+no blockers, ready to commit; zero review-driven fixes.
+Claude independently reviewed the 16-update SFT/checkpoint run and final evidence:
 no blockers, ready to commit; zero review-driven fixes.

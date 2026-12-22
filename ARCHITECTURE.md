@@ -13,7 +13,8 @@ files by `scripts/sync_agent_instructions.py`.
 A small project package orchestrates bounded checks around pinned RLinf code.
 Local commands use the standard library; the separate GPU worker imports the
 Linux ML/simulator stack only after launch. Fixed evaluation and a one-update
-SFT probe support feasibility checks; a research training runner is not implemented.
+SFT probe support feasibility checks. A bounded multi-step SFT runner checks
+checkpoint continuation; full task preparation and research RL remain pending.
 
 ## Modules
 
@@ -31,6 +32,8 @@ SFT probe support feasibility checks; a research training runner is not implemen
   validation seeds, diagnostic fixtures, and frozen-base episode records.
 - `learner_probe.py`: one native action-expert SFT update, parameter ownership,
   frozen-weight fingerprints, and phase timing/memory checks.
+- `sft_smoke.py` / `training_checkpoint.py`: bounded native SFT, action-expert/AdamW
+  checkpoints tied to the original base, RNG restoration, and exact continuation checks.
 - `scripts/narval/smoke.sbatch`: one-node Slurm entry point.
 - `demonstrations.py`: pinned source integrity, complete-episode partitions,
   image/numeric checks, and train-only normalization; imports CPU data packages

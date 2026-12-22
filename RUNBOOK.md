@@ -24,9 +24,9 @@ handoff. -->
 PYTHONPATH=src .venv/bin/python -m unittest discover -s tests -v
 ```
 
-The three data-runtime tests skip locally when NumPy, Polars, or Pillow are
-absent. The Narval inference environment runs all tests, including synthetic
-dataset validation. See [demonstration validation](docs/demonstrations.md) for
+The three data-runtime tests and the Torch checkpoint test skip locally when their
+packages are absent. The Narval inference environment runs all tests, including
+synthetic dataset validation and AdamW continuation. See [demonstration validation](docs/demonstrations.md) for
 the pinned download and offline CPU Slurm job.
 
 ## Common tasks
@@ -48,8 +48,9 @@ Use `def-mmehride_gpu` for GPU jobs and `module load python/3.11.5` with
 `StdEnv/2023`. The checkout's `.venv/bin/python` has the simulator runtime;
 `requirements/narval-simulator.txt` records its resolved versions. The separate
 inference runtime is `artifacts/venvs/pi05/bin/python`; its setup and checkpoint
-conversion are in [docs/pi05_on_narval.md](docs/pi05_on_narval.md). Training
-dependencies remain incomplete. Pinned RLinf source is in `external/RLinf`
+conversion are in [docs/pi05_on_narval.md](docs/pi05_on_narval.md). The bounded
+single-GPU SFT path uses this runtime plus the dataset overlay; distributed/RL
+training remains unvalidated. Pinned RLinf source is in `external/RLinf`
 and assets are in `artifacts/assets`. See [M0 status](reports/M0_status.md) for
 the successful 20-tick GPU check and its limitations.
 
@@ -90,6 +91,12 @@ Use `python -m vla_adapt.evaluation --help` for its local dry-run arguments.
 one training window, keeping the vision/language backbone frozen. It uses the
 existing runtime and loader overlay, records phase profiles, and discards updated
 weights. Full-model fine-tuning and research training remain separate work.
+
+[SFT checkpoint smoke](docs/sft_checkpoint_smoke.md) describes
+`sbatch scripts/narval/sft_smoke.sbatch`: 16 action-expert updates and a fresh-process
+resume from update 8. It saves weights, AdamW state, RNGs, and contract hashes,
+then requires exact continuation agreement. The saved format requires the pinned
+base checkpoint and is not yet a direct evaluator input.
 
 ## Agent instruction check
 

@@ -34,8 +34,8 @@ connect as `fjavid@narval.alliancecan.ca` with the user available for Duo.
 Current code supports bounded M0/M1 feasibility checks. Simulator rendering and a bounded
 official π0.5 base-model rollout have passed on one Narval A100. The base uses
 the intended Panda interface but is not task-trained. Insertion competence remains
-unverified; one diagnostic action-expert SFT update has passed, while full training
-remains pending.
+unverified. A one-update action-expert SFT probe and a 16-update checkpoint smoke
+have passed; full task training remains pending.
 The pinned 400-episode demonstration dataset has passed stored-data validation;
 whole-episode partitions and train-only normalization are frozen in `manifests/`.
 Physical action checks, normalization round trips, and native chunk parity passed
@@ -46,6 +46,10 @@ as float64. Explicit float32 casting and a native one-update SFT probe passed in
 job `12995724`, preserving all vision/language backbone weights. Fixed reward and
 online seed contracts are recorded; evaluator job `12995555` passed diagnostics
 and two validation episodes, both with zero success. Test seeds remain unused.
+Job `13000734` saved action-expert/AdamW/RNG checkpoints and reproduced updates
+9–16 exactly after a fresh-process restart from update 8. It used 24 physical
+policy updates in total. Updated weights have not been evaluated for task skill;
+the checkpoint format requires the original base and the project loader.
 
 ## Domain terms
 

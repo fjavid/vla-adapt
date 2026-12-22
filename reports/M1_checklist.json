@@ -12,6 +12,7 @@
     "online_evaluation_seed_manifest": "passed",
     "reward_termination_evaluator": "bounded_check_passed",
     "learner_update_profile": "action_expert_sft_passed",
+    "sft_checkpoint_resume": "exact_fresh_process_continuation_passed",
     "native_action_chunk_parity": "passed"
   },
   "evidence": {
@@ -54,6 +55,18 @@
       "reward_contract": "manifests/insertion_reward_contract.json",
       "report": "artifacts/evaluation-12995555/validation.json"
     },
+    "sft_checkpoint_smoke": {
+      "narval_job_id": "13000734",
+      "slurm_state": "COMPLETED",
+      "exit_code": "0:0",
+      "completed_training_updates": 16,
+      "physical_policy_optimizer_updates": 24,
+      "fresh_process_resume_from_update": 8,
+      "exact_continuation": true,
+      "frozen_parameters_unchanged": true,
+      "updated_policy_evaluated": false,
+      "report": "artifacts/sft-smoke-13000734/comparison.json"
+    },
     "learner_probe": {
       "narval_job_id": "12995724",
       "slurm_state": "COMPLETED",
@@ -68,6 +81,6 @@
   "training_run": true,
   "layout_disjointness_verified": false,
   "demonstration_success_reverified": false,
-  "training_scope": "one diagnostic SFT optimizer update; no full training run",
+  "training_scope": "one-update probe plus 16-update SFT smoke with eight repeated continuation updates; no full task training run",
   "full_training_run": false
 }
