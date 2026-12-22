@@ -155,6 +155,11 @@ def run_smoke(args):
     return code if code >= 0 else 1
 
 
+def bound_actions(actions, low, high):
+    """Apply controller limits to decoded torch actions, without renormalizing."""
+    return actions.maximum(low).minimum(high)
+
+
 def rollout_steps(env, observation, propose, *, max_ticks, record_step):
     """One environment, one episode; never execute a chunk tail after done."""
     ticks = 0

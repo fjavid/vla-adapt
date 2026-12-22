@@ -9,7 +9,7 @@ import time
 from pathlib import Path
 
 from .provenance import file_digest, write_json
-from .smoke import rollout_steps, validate_assets
+from .smoke import bound_actions, rollout_steps, validate_assets
 
 
 def build_configs(request):
@@ -121,7 +121,7 @@ def run(request):
             assert torch.isfinite(chunk).all(), "Non-finite model action"
             # Native output is already in environment units. Apply controller bounds once.
             chunk = chunk.to(env.device)
-            clipped = torch.maximum(torch.minimum(chunk, high), low)
+            clipped = bound_actions(chunk, low, high)
             clipped_values += int((clipped != chunk).sum().item())
             return [clipped[:, index, :] for index in range(10)]
 

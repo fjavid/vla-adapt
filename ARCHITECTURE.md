@@ -22,6 +22,10 @@ Linux ML/simulator stack only after launch. Research training is not implemented
 - `doctor.py` / `provenance.py`: hardware/dependency and source/asset records.
 - `smoke.py`: dry-run planning, subprocess wall cap, single-episode tick loop.
 - `gpu_smoke.py`: native RLinf model/environment integration and observations.
+- `action_validation.py`: bounded physical controller, transform, and native
+  chunk-execution parity checks; handles controller replacement after reset.
+- `loader_validation.py`: selects original global frame indices from frozen
+  episode splits, then checks native LeRobot/OpenPI windows and input batches.
 - `scripts/narval/smoke.sbatch`: one-node Slurm entry point.
 - `demonstrations.py`: pinned source integrity, complete-episode partitions,
   image/numeric checks, and train-only normalization; imports CPU data packages
@@ -52,3 +56,6 @@ Simulator-only checks and base-weight loading never count as task competence.
 Demonstration partitions contain whole episodes. Fit controlled-experiment
 normalization on training frames only; preserve the separate upstream reference
 statistics used for the compatibility smoke run.
+Native action windows repeat the last action at episode ends. The current native
+repacking drops the padding mask; no masked training-loss claim follows from
+loader validation. Keep original global episode indices when selecting splits.

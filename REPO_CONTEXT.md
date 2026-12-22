@@ -37,7 +37,11 @@ the intended Panda interface but is not task-trained. Insertion competence and
 training remain unverified.
 The pinned 400-episode demonstration dataset has passed stored-data validation;
 whole-episode partitions and train-only normalization are frozen in `manifests/`.
-Physical action checks and native training-loader integration remain pending.
+Physical action checks, normalization round trips, and native chunk parity passed
+in Narval job `12992534` (53 ticks); see `docs/action_contract.md`. Native loader
+window/batch checks passed in CPU job `12993229` (1,200 windows, all 400 episodes).
+Native repacking drops the tail-padding mask, and normalized state/actions emerge
+as float64. Learner casting and a bounded update remain unverified.
 
 ## Domain terms
 

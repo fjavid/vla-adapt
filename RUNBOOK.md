@@ -68,6 +68,16 @@ bash -n scripts/narval/smoke.sbatch
 Each actual smoke run needs a new output directory. Run artifacts are ignored.
 The full wall cap includes the worker's imports, hashing, loading, and rollout.
 
+## Action and loader validation
+
+[Action contract](docs/action_contract.md) documents the successful physical
+controller/transform/chunk check and runtime archive preparation. After packaging,
+`sbatch scripts/narval/validate_action.sbatch` runs the bounded A100 probe.
+[Native loader](docs/native_loader.md) documents dataset-only dependency additions
+and `sbatch scripts/narval/validate_loader.sbatch`, a bounded CPU window/batch check.
+Both jobs unpack runtimes on node-local storage; the established inference
+environment is unchanged. These checks do not run training.
+
 ## Agent instruction check
 
 Verifies that `AGENTS.md` is in sync with the agent-specific files, and that no

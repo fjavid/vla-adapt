@@ -1,9 +1,10 @@
-# M1 status: demonstration validation passed; foundation incomplete
+# M1 status: data, action, and loader checks passed; foundation incomplete
 
-Updated 2026-12-21. The pinned insertion demonstrations passed the stored-data
-integrity check on Narval. This completes the dataset preparation slice in
-`TASKS/m1_demonstration_validation.md`, not the full M1 milestone or T03 episode
-storage contract. No training was run.
+Updated 2026-12-22. Pinned demonstrations, physical action/transform checks, and
+native loader partition/window checks passed on Narval. This completes the
+validation scope in `TASKS/m1_demonstration_validation.md` and the runtime checks
+in `TASKS/m1_action_and_loader_validation.md`, not the full M1 milestone or T03
+episode storage contract. No training was run.
 
 ## Observed results
 
@@ -55,17 +56,58 @@ already pinned in `requirements/narval-pi05-inference.txt`. All 13 tests passed
 on Narval. Locally, 10 passed and the three data-runtime tests skipped because
 their packages are absent. Python/shell syntax and CLI help checks passed.
 
-## Remaining gates
+## Action and loader checks
 
 The source lacks reset seeds and scene/dynamics IDs, so these partitions do not
 prove layout separation. It also lacks rewards, terminal flags, and the final
 next observation; successful insertion and physical replay remain unverified.
 
-Before controlled SFT, check normalization round trips, gripper sign, positive
-joint deltas, native action-chunk parity, and training-loader episode/window
-boundaries. Freeze separate online evaluation seeds, implement reward/termination
-accounting, and profile a learner update. The machine-readable progress record
-is [M1_checklist.json](M1_checklist.json).
+The action-interface checks now pass: Narval A100 job `12992534` completed with
+exit `0:0` in 90 seconds, using 53 simulated control ticks. All seven positive
+joint commands produced the expected 0.025 rad target delta and positive motion.
+The gripper closed to zero measured width and opened to 0.079996 m. Native
+float32 normalization round-trip errors were below 6e-8. Ten-tick execution and
+early truncation after three ticks matched native chunk execution with zero
+error in states, targets, commands, rewards, and terminal flags. All 15 tests
+passed; Slurm batch MaxRSS was 5,721,468 KiB. The worker took 50.35 seconds.
 
-Claude independently reviewed the implementation and final job evidence: no
-blockers, ready to commit. Zero review-driven fixes were needed.
+See [action_contract.md](../docs/action_contract.md) for the interface and run
+instructions. Evidence, including the 53-tick trace, is under
+`artifacts/action-validation-12992534/`. The initial probe retained stale
+controllers after reset (`12988748`); corrected references and regression tests
+resolved that failure. A direct environment-copy attempt (`12990368`) timed out
+before the worker ran. A CPU-prepared runtime archive allowed node-local loading;
+the established inference environment and model weights remain unchanged.
+
+CPU job `12993229` passed all 1,200 native action-window checks across all 400
+episodes and one two-example transformed batch per partition. The 320/40/40
+episode splits remain unchanged. Original global frame indices are selected
+before lazy native windows, avoiding LeRobot 0.3.3's nonconsecutive-episode index
+problem. Every checked window matched source actions exactly, including repeated
+last actions at episode ends. Native normalization matched the explicit frozen
+training statistics exactly. The job completed `0:0` in 91 seconds (66.96 worker
+seconds), with MaxRSS 12,872,152 KiB. All 16 tests passed; locally 13 passed and
+three data-runtime tests skipped.
+
+See [native_loader.md](../docs/native_loader.md) for dependencies, layout and
+padding semantics. Reports and per-window records are under
+`artifacts/loader-validation-12993229/`, with sibling logs/accounting. Job
+`12993206` was canceled during source hashing to correct a BCHW/BHWC assertion.
+The inference environment, original data, split, and statistics remain unchanged.
+
+## Remaining gates
+
+Native OpenPI repacking drops `actions_is_pad`, so repeated tail targets have no
+padding-loss mask in this route. Actions and state emerge as float64, while images
+are float32 BCHW; verify learner-side casting and layout before a forward/backward
+pass. This check does not establish that training runs or that insertion succeeds.
+Freeze separate online evaluation seeds, implement reward/termination accounting,
+and profile a bounded learner update. The machine-readable progress record is
+[M1_checklist.json](M1_checklist.json).
+
+Claude independently reviewed demonstration validation: no blockers, ready to
+commit, with zero review-driven fixes. Claude also reviewed the corrected action
+probe and final runtime evidence: no blockers, ready to commit. All observed
+rewards were zero; a nonzero reward path remains untested.
+Claude independently reviewed the loader implementation and final evidence:
+no blockers, ready to commit; zero review-driven fixes.

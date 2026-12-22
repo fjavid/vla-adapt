@@ -1,17 +1,18 @@
 {
   "milestone": "M1",
   "status": "partial",
-  "updated": "2026-12-21",
+  "updated": "2026-12-22",
   "checks": {
     "pinned_demonstration_integrity": "passed",
     "whole_episode_partitions": "passed",
     "training_frames_only_normalization": "passed",
-    "physical_action_contract": "not_complete",
-    "normalization_round_trip": "not_run",
-    "native_training_loader_split_and_window_boundaries": "not_run",
+    "physical_action_contract": "passed",
+    "normalization_round_trip": "passed",
+    "native_training_loader_split_and_window_boundaries": "passed",
     "online_evaluation_seed_manifest": "not_created",
     "reward_termination_evaluator": "not_implemented",
-    "learner_update_profile": "not_run"
+    "learner_update_profile": "not_run",
+    "native_action_chunk_parity": "passed"
   },
   "evidence": {
     "narval_job_id": "12906906",
@@ -23,7 +24,24 @@
     "source_manifest": "manifests/insertion_demonstrations_source.json",
     "split_manifest": "manifests/insertion_demonstrations_split.json",
     "training_normalization": "manifests/insertion_train_norm_stats.json",
-    "full_validation_report": "artifacts/data-validation-12906906/validation.json"
+    "full_validation_report": "artifacts/data-validation-12906906/validation.json",
+    "action_validation": {
+      "narval_job_id": "12992534",
+      "slurm_state": "COMPLETED",
+      "exit_code": "0:0",
+      "control_ticks": 53,
+      "contract": "manifests/insertion_action_contract.json",
+      "report": "artifacts/action-validation-12992534/validation.json"
+    },
+    "loader_validation": {
+      "narval_job_id": "12993229",
+      "slurm_state": "COMPLETED",
+      "exit_code": "0:0",
+      "window_checks": 1200,
+      "episodes": 400,
+      "frames": 28681,
+      "report": "artifacts/loader-validation-12993229/validation.json"
+    }
   },
   "training_run": false,
   "layout_disjointness_verified": false,

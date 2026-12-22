@@ -1,0 +1,148 @@
+{
+  "task": "PegInsertionSideWideClearanceObserverWideWrist-v1",
+  "robot": "panda_wristcam_wide",
+  "rlinf_commit": "c663d6f32ecc251ce5c16ca7b09a86a5544bdbdf",
+  "controller": {
+    "mode": "pd_joint_delta_pos",
+    "control_hz": 10,
+    "physics_hz": 100,
+    "input_lower": [
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1
+    ],
+    "input_upper": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "arm": {
+      "joints": [
+        "panda_joint1",
+        "panda_joint2",
+        "panda_joint3",
+        "panda_joint4",
+        "panda_joint5",
+        "panda_joint6",
+        "panda_joint7"
+      ],
+      "input_indices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "target": "measured_qpos + 0.1 * input",
+      "target_unit": "radian"
+    },
+    "gripper": {
+      "input_index": 7,
+      "joints": [
+        "panda_finger_joint1",
+        "panda_finger_joint2"
+      ],
+      "target_per_finger": "0.015 + 0.025 * input",
+      "target_unit": "metre",
+      "positive_opens": true
+    }
+  },
+  "state": {
+    "size": 9,
+    "order": [
+      "panda_joint1",
+      "panda_joint2",
+      "panda_joint3",
+      "panda_joint4",
+      "panda_joint5",
+      "panda_joint6",
+      "panda_joint7",
+      "panda_finger_joint1",
+      "panda_finger_joint2"
+    ],
+    "units": [
+      "radian",
+      "radian",
+      "radian",
+      "radian",
+      "radian",
+      "radian",
+      "radian",
+      "metre",
+      "metre"
+    ]
+  },
+  "images": {
+    "raw_shape": [
+      384,
+      384,
+      3
+    ],
+    "raw_dtype": "uint8",
+    "channel_order": "RGB HWC",
+    "model_shape": [
+      224,
+      224,
+      3
+    ],
+    "resize": "native OpenPI resize_with_pad",
+    "model_dtype": "float32",
+    "model_range": [
+      -1,
+      1
+    ],
+    "valid_slots": [
+      "base_0_rgb",
+      "left_wrist_0_rgb"
+    ],
+    "invalid_slots": [
+      "right_wrist_0_rgb"
+    ]
+  },
+  "model": {
+    "config_name": "pi05_rlt_maniskill_joint",
+    "padded_action_width": 32,
+    "padded_state_width": 32,
+    "environment_action_width": 8,
+    "prediction_horizon": 10,
+    "execution_horizon": 10,
+    "prompt": "insert the peg in the hole",
+    "max_token_len": 200,
+    "discrete_state_input": true,
+    "extra_delta_transform": false
+  },
+  "normalization": {
+    "path": "manifests/insertion_train_norm_stats.json",
+    "sha256": "b94d0120b6f19778611a4c733280390319d87078c77437cf535e097c48d7215c",
+    "fit": "training only, 320 episodes, 22913 frames, one weight per stored tick",
+    "method": "q01/q99 with 1e-6 denominator epsilon; inverse uses same epsilon",
+    "clip_model_coordinates": false,
+    "padding": "zero after normalization",
+    "native_staged_basename": "norm_stats.json"
+  },
+  "execution": {
+    "clipping": "after native unnormalization and 32-to-8 truncation",
+    "stop": "first terminal/truncation or interaction cap",
+    "native_chunk_padding": "frozen observations, zero rewards, no extra physical steps"
+  },
+  "validation": {
+    "status": "passed",
+    "narval_job_id": "12992534",
+    "report": "artifacts/action-validation-12992534/validation.json",
+    "control_ticks": 53,
+    "slurm_state": "COMPLETED",
+    "exit_code": "0:0"
+  }
+}

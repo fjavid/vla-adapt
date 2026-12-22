@@ -1,0 +1,12 @@
+# Dataset-only additions over narval-pi05-inference.txt; install --no-deps.
+# This is not a complete LeRobot hardware or learner environment.
+lerobot==0.3.3
+datasets==3.6.0
+pyarrow==20.0.0
+pandas==2.2.3
+av==14.2.0
+jsonlines==4.0.0
+dill==0.3.8
+multiprocess==0.70.16
+fsspec==2025.3.0
+pytz==2025.2

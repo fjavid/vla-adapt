@@ -26,3 +26,8 @@ and checkpoint conversion. Training memory requirements remain unmeasured.
 whole-episode splits, and training-only normalization for the next stage.
 All 400 episodes passed stored-data validation on Narval; see
 [M1 status](reports/M1_status.md) for evidence and the remaining foundation work.
+
+The [action contract](docs/action_contract.md) passed physical joint/gripper,
+normalization, and native chunk-parity checks on Narval. The
+[native loader check](docs/native_loader.md) covers frozen episode partitions,
+action windows, and model-input batches. Neither check performs training.
