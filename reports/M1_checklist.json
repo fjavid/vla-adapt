@@ -9,9 +9,9 @@
     "physical_action_contract": "passed",
     "normalization_round_trip": "passed",
     "native_training_loader_split_and_window_boundaries": "passed",
-    "online_evaluation_seed_manifest": "not_created",
-    "reward_termination_evaluator": "not_implemented",
-    "learner_update_profile": "not_run",
+    "online_evaluation_seed_manifest": "passed",
+    "reward_termination_evaluator": "bounded_check_passed",
+    "learner_update_profile": "action_expert_sft_passed",
     "native_action_chunk_parity": "passed"
   },
   "evidence": {
@@ -41,9 +41,33 @@
       "episodes": 400,
       "frames": 28681,
       "report": "artifacts/loader-validation-12993229/validation.json"
+    },
+    "evaluation": {
+      "narval_job_id": "12995555",
+      "slurm_state": "COMPLETED",
+      "exit_code": "0:0",
+      "total_control_ticks": 606,
+      "validation_episodes": 2,
+      "policy_successes": 0,
+      "test_episodes_run": 0,
+      "seeds": "manifests/insertion_online_seeds.json",
+      "reward_contract": "manifests/insertion_reward_contract.json",
+      "report": "artifacts/evaluation-12995555/validation.json"
+    },
+    "learner_probe": {
+      "narval_job_id": "12995724",
+      "slurm_state": "COMPLETED",
+      "exit_code": "0:0",
+      "optimizer_updates": 1,
+      "trainable_parameters": 430098464,
+      "frozen_parameters": 2923335408,
+      "frozen_tensors_unchanged": true,
+      "report": "artifacts/learner-probe-12995724/validation.json"
     }
   },
-  "training_run": false,
+  "training_run": true,
   "layout_disjointness_verified": false,
-  "demonstration_success_reverified": false
+  "demonstration_success_reverified": false,
+  "training_scope": "one diagnostic SFT optimizer update; no full training run",
+  "full_training_run": false
 }

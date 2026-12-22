@@ -78,6 +78,19 @@ and `sbatch scripts/narval/validate_loader.sbatch`, a bounded CPU window/batch c
 Both jobs unpack runtimes on node-local storage; the established inference
 environment is unchanged. These checks do not run training.
 
+## Fixed evaluation and learner probe
+
+[Reward contract](docs/reward_contract.md) defines the 300-tick nominal deadline,
+fixed seed ranges, and cutoff semantics. `sbatch scripts/narval/evaluate.sbatch`
+runs diagnostics and two frozen-base validation episodes with no auto-reset.
+Use `python -m vla_adapt.evaluation --help` for its local dry-run arguments.
+
+[Learner probe](docs/learner_probe.md) describes
+`sbatch scripts/narval/learner_probe.sbatch`: one fp32 action-expert SFT update on
+one training window, keeping the vision/language backbone frozen. It uses the
+existing runtime and loader overlay, records phase profiles, and discards updated
+weights. Full-model fine-tuning and research training remain separate work.
+
 ## Agent instruction check
 
 Verifies that `AGENTS.md` is in sync with the agent-specific files, and that no

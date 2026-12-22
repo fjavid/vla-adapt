@@ -12,7 +12,8 @@ files by `scripts/sync_agent_instructions.py`.
 
 A small project package orchestrates bounded checks around pinned RLinf code.
 Local commands use the standard library; the separate GPU worker imports the
-Linux ML/simulator stack only after launch. Research training is not implemented.
+Linux ML/simulator stack only after launch. Fixed evaluation and a one-update
+SFT probe support feasibility checks; a research training runner is not implemented.
 
 ## Modules
 
@@ -26,6 +27,10 @@ Linux ML/simulator stack only after launch. Research training is not implemented
   chunk-execution parity checks; handles controller replacement after reset.
 - `loader_validation.py`: selects original global frame indices from frozen
   episode splits, then checks native LeRobot/OpenPI windows and input batches.
+- `evaluation.py` / `evaluation_gpu.py`: finite task rewards/endings, fixed
+  validation seeds, diagnostic fixtures, and frozen-base episode records.
+- `learner_probe.py`: one native action-expert SFT update, parameter ownership,
+  frozen-weight fingerprints, and phase timing/memory checks.
 - `scripts/narval/smoke.sbatch`: one-node Slurm entry point.
 - `demonstrations.py`: pinned source integrity, complete-episode partitions,
   image/numeric checks, and train-only normalization; imports CPU data packages
@@ -59,3 +64,6 @@ statistics used for the compatibility smoke run.
 Native action windows repeat the last action at episode ends. The current native
 repacking drops the padding mask; no masked training-loss claim follows from
 loader validation. Keep original global episode indices when selecting splits.
+The finite task deadline forbids bootstrapping; an artificial collection cutoff
+permits it from the true final observation. Diagnostics never count as policy
+performance, and reserved test seeds are not used for preparation.

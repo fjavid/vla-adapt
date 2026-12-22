@@ -1,0 +1,73 @@
+"""Single-environment, finite-task evaluation without automatic reset."""
+
+import argparse
+import json
+from pathlib import Path
+
+
+def discounted_return(rewards, gamma):
+    return sum(gamma ** i * reward for i, reward in enumerate(rewards))
+
+
+def run_episode(env, observation, propose, *, deadline, cutoff, gamma, record_step):
+    """The cutoff limits collection; only task endings suppress bootstrapping."""
+    assert deadline > 0 and cutoff > 0
+    rewards, calls = [], 0
+    while len(rewards) < min(deadline, cutoff):
+        actions = propose(observation)
+        assert len(actions) > 0
+        calls += 1
+        for issued, command in actions:
+            previous = observation
+            observation, native_reward, native_term, native_trunc, info = env.step(command, auto_reset=False)
+            tick = len(rewards) + 1
+            success = bool(info['success'])
+            # A native timeout before our declared deadline would be a different task.
+            assert not bool(native_trunc) or tick >= deadline
+            reward = float(success)
+            assert float(native_reward) == reward, 'Native reward differs from sparse success'
+            reason = ('success' if success else 'failure' if bool(native_term)
+                      else 'deadline' if tick >= deadline else 'collection_cutoff' if tick >= cutoff else None)
+            terminal = reason in ('success', 'failure')
+            truncated = reason in ('deadline', 'collection_cutoff')
+            bootstrap = reason not in ('success', 'failure', 'deadline')
+            row = {'tick': tick, 'reward': reward, 'native_reward': float(native_reward),
+                   'native_terminated': bool(native_term), 'native_truncated': bool(native_trunc),
+                   'success': success, 'terminated': terminal, 'truncated': truncated,
+                   'horizon_exhausted': reason == 'deadline', 'bootstrap_allowed': bootstrap,
+                   'remaining_task_ticks': max(0, deadline - tick), 'end_reason': reason}
+            record_step(row, previous, observation, issued, command, info)
+            rewards.append(reward)
+            if reason is not None:
+                return {'control_ticks': tick, 'policy_calls': calls, 'success': success,
+                        'stop_reason': reason, 'task_complete': reason != 'collection_cutoff',
+                        'reward_sum': sum(rewards), 'discounted_return': discounted_return(rewards, gamma),
+                        'bootstrap_allowed': bootstrap, 'completion_ticks': tick if success else None}, observation
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--rlinf', type=Path, required=True)
+    parser.add_argument('--checkpoint', type=Path, required=True)
+    parser.add_argument('--output', type=Path, required=True)
+    parser.add_argument('--dry-run', action='store_true')
+    args = parser.parse_args(argv)
+    seeds = json.loads(Path('manifests/insertion_online_seeds.json').read_text())
+    contract = json.loads(Path('manifests/insertion_reward_contract.json').read_text())
+    groups = list(seeds['splits'].values()) + [seeds['diagnostic_seeds']]
+    values = [seed for group in groups for seed in group]
+    assert len(values) == len(set(values))
+    plan = {'split': 'validation', 'environment_seeds': seeds['splits']['validation'][:2],
+            'policy_seed_offset': seeds['policy_seed_offset'], 'deadline_ticks': contract['deadline_ticks'],
+            'gamma_per_tick': contract['gamma_per_tick'], 'max_control_ticks': 610,
+            'diagnostic_seeds': seeds['diagnostic_seeds'], 'test_episodes_run': 0}
+    if args.dry_run:
+        print(json.dumps(plan, indent=2))
+        return 0
+    from .evaluation_gpu import run
+    run(args, plan)
+    return 0
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

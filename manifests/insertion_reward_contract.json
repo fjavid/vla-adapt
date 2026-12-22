@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "task": "PegInsertionSideWideClearanceObserverWideWrist-v1",
+  "control_hz": 10,
+  "deadline_ticks": 300,
+  "deadline_seconds": 30,
+  "deadline_status": "proposed pilot value; not tuned",
+  "gamma_per_tick": 0.99,
+  "reward": "one at first native instantaneous success, zero otherwise",
+  "success": "native has_peg_inserted predicate, no stability duration",
+  "terminal_failure": "native termination without success",
+  "success_at_deadline": "success takes precedence",
+  "bootstrap": {
+    "success": false,
+    "failure": false,
+    "deadline": false,
+    "collection_cutoff": true
+  },
+  "auto_reset": false,
+  "expert_takeover": false,
+  "remaining_time": "recorded per tick as task context; reference base policy is time-blind",
+  "reward_shaping": false
+}

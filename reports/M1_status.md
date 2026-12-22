@@ -1,10 +1,12 @@
-# M1 status: data, action, and loader checks passed; foundation incomplete
+# M1 status: bounded checks passed; foundation incomplete
 
 Updated 2026-12-22. Pinned demonstrations, physical action/transform checks, and
-native loader partition/window checks passed on Narval. This completes the
+native loader partition/window checks passed on Narval. Fixed evaluation and one
+action-expert SFT update also passed. This completes the
 validation scope in `TASKS/m1_demonstration_validation.md` and the runtime checks
 in `TASKS/m1_action_and_loader_validation.md`, not the full M1 milestone or T03
-episode storage contract. No training was run.
+episode storage contract. One diagnostic optimizer update has run; full training
+has not started. The new work is in `TASKS/m1_evaluation_and_learner_probe.md`.
 
 ## Observed results
 
@@ -99,15 +101,28 @@ The inference environment, original data, split, and statistics remain unchanged
 
 Native OpenPI repacking drops `actions_is_pad`, so repeated tail targets have no
 padding-loss mask in this route. Actions and state emerge as float64, while images
-are float32 BCHW; verify learner-side casting and layout before a forward/backward
-pass. This check does not establish that training runs or that insertion succeeds.
-Freeze separate online evaluation seeds, implement reward/termination accounting,
-and profile a bounded learner update. The machine-readable progress record is
+are float32 BCHW. The one-update probe explicitly casts state/actions to float32
+and passed native forward/backward layout handling on a complete window.
+
+The [fixed evaluator](evaluation_probe.md) passed success/deadline/cutoff diagnostics
+and two full nominal validation episodes. Both policy episodes ended at the
+300-tick deadline with no success. The test seeds remain untouched. The
+[learner probe](learner_probe.md) passed one native action-expert SFT update on
+one training example, with all backbone parameters unchanged and 17.41 GiB peak
+allocated GPU memory. This does not establish full-model fine-tuning feasibility,
+an insertion-skilled reference checkpoint, or a full training pipeline.
+
+Remaining work includes bounded task preparation with checkpoint/resume and
+validation-based selection, full transition storage/replay and actual RL target
+tests, and broader reproducibility checks. M1 stays partial. The progress record is
 [M1_checklist.json](M1_checklist.json).
 
 Claude independently reviewed demonstration validation: no blockers, ready to
 commit, with zero review-driven fixes. Claude also reviewed the corrected action
-probe and final runtime evidence: no blockers, ready to commit. All observed
-rewards were zero; a nonzero reward path remains untested.
+probe and final runtime evidence: no blockers, ready to commit. Those action-probe
+rewards were zero; the later arranged evaluator fixture verified a nonzero reward.
 Claude independently reviewed the loader implementation and final evidence:
+no blockers, ready to commit; zero review-driven fixes.
+Claude reviewed the fixed evaluator and final evidence with no blockers.
+Claude independently reviewed the one-update learner probe and evidence:
 no blockers, ready to commit; zero review-driven fixes.

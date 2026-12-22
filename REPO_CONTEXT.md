@@ -31,17 +31,21 @@ Research on RL adaptation of pretrained robot vision-language-action models,
 initially using RLinf, π0.5, and ManiSkill peg insertion. All robot interaction
 is simulated. The likely execution target is the Alliance's Narval cluster;
 connect as `fjavid@narval.alliancecan.ca` with the user available for Duo.
-Current code supports M0 feasibility checks. Simulator rendering and a bounded
+Current code supports bounded M0/M1 feasibility checks. Simulator rendering and a bounded
 official π0.5 base-model rollout have passed on one Narval A100. The base uses
-the intended Panda interface but is not task-trained. Insertion competence and
-training remain unverified.
+the intended Panda interface but is not task-trained. Insertion competence remains
+unverified; one diagnostic action-expert SFT update has passed, while full training
+remains pending.
 The pinned 400-episode demonstration dataset has passed stored-data validation;
 whole-episode partitions and train-only normalization are frozen in `manifests/`.
 Physical action checks, normalization round trips, and native chunk parity passed
 in Narval job `12992534` (53 ticks); see `docs/action_contract.md`. Native loader
 window/batch checks passed in CPU job `12993229` (1,200 windows, all 400 episodes).
 Native repacking drops the tail-padding mask, and normalized state/actions emerge
-as float64. Learner casting and a bounded update remain unverified.
+as float64. Explicit float32 casting and a native one-update SFT probe passed in
+job `12995724`, preserving all vision/language backbone weights. Fixed reward and
+online seed contracts are recorded; evaluator job `12995555` passed diagnostics
+and two validation episodes, both with zero success. Test seeds remain unused.
 
 ## Domain terms
 

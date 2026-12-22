@@ -3,8 +3,8 @@
 Simulation research on adapting a frozen vision-language-action model to
 unfamiliar robot dynamics. The [research spec](SPECS/vla_rl_research_implementation_plan.md)
 describes the broader study. The official π0.5 base model has loaded on Narval
-and completed a 20-step simulator check with valid actions. Task-specific
-fine-tuning and training remain pending; this is not an insertion-skill result.
+and completed a 20-step simulator check with valid actions. An insertion-trained
+checkpoint is still pending; this is not an insertion-skill result.
 
 Local inventory and tests need only Python 3.9+:
 
@@ -31,3 +31,9 @@ The [action contract](docs/action_contract.md) passed physical joint/gripper,
 normalization, and native chunk-parity checks on Narval. The
 [native loader check](docs/native_loader.md) covers frozen episode partitions,
 action windows, and model-input batches. Neither check performs training.
+
+A [fixed evaluator](docs/reward_contract.md) passed success/deadline/cutoff checks;
+both bounded frozen-base validation episodes reached the deadline without success.
+A [one-update SFT probe](docs/learner_probe.md) also passed on one A100, updating
+only the action expert and preserving all backbone weights. Its peak allocated
+GPU memory was 17.41 GiB. Full task preparation and training remain pending.
