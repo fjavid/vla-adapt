@@ -50,6 +50,7 @@ def main(argv=None):
     parser.add_argument('--rlinf', type=Path, required=True)
     parser.add_argument('--checkpoint', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True)
+    parser.add_argument('--sft-checkpoint', type=Path, help='Pinned update-16 action-expert checkpoint')
     parser.add_argument('--dry-run', action='store_true')
     args = parser.parse_args(argv)
     seeds = json.loads(Path('manifests/insertion_online_seeds.json').read_text())
@@ -60,7 +61,9 @@ def main(argv=None):
     plan = {'split': 'validation', 'environment_seeds': seeds['splits']['validation'][:2],
             'policy_seed_offset': seeds['policy_seed_offset'], 'deadline_ticks': contract['deadline_ticks'],
             'gamma_per_tick': contract['gamma_per_tick'], 'max_control_ticks': 610,
-            'diagnostic_seeds': seeds['diagnostic_seeds'], 'test_episodes_run': 0}
+            'diagnostic_seeds': seeds['diagnostic_seeds'], 'test_episodes_run': 0,
+            'policy': 'sft_step_16' if args.sft_checkpoint else 'pi05_base',
+            'sft_checkpoint': str(args.sft_checkpoint) if args.sft_checkpoint else None}
     if args.dry_run:
         print(json.dumps(plan, indent=2))
         return 0

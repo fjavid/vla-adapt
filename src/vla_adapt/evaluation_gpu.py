@@ -9,6 +9,7 @@ import time
 
 from .evaluation import run_episode
 from .gpu_smoke import build_configs
+from .policy_checkpoint import load_policy_checkpoint
 from .provenance import file_digest, read_lock, verify_upstream, write_json
 from .smoke import bound_actions
 
@@ -46,7 +47,8 @@ def run(args, plan):
     report = {'status': 'running', 'plan': plan, 'upstream': upstream, 'weights_sha256': weight_hash,
               'manifest_sha256': {p: file_digest(p) for p in paths},
               'code_sha256': {p: file_digest(Path(__file__).parent / p)
-                             for p in ['evaluation.py', 'evaluation_gpu.py', 'gpu_smoke.py']},
+                             for p in ['evaluation.py', 'evaluation_gpu.py', 'gpu_smoke.py',
+                                       'policy_checkpoint.py', 'learner_probe.py', 'training_checkpoint.py']},
               'packages': {p: importlib.metadata.version(p) for p in ['torch', 'mani_skill', 'sapien', 'rlinf-openpi']},
               'diagnostics': [], 'episodes': [], 'training_run': False, 'test_episodes_run': 0}
     write_json(output / 'progress.json', report)
@@ -65,21 +67,25 @@ def run(args, plan):
                     'main_image': f'{label}_main_images.png', 'wrist_image': f'{label}_wrist_images.png'}
 
         initial = snapshot(obs, 'initial')
+        clipped_values = 0
         with (directory / 'ticks.jsonl').open('w') as trace:
             def record(row, before, after, issued, command, info):
-                nonlocal used_ticks
+                nonlocal used_ticks, clipped_values
                 used_ticks += 1
+                clipped = int((issued != command).sum())
+                clipped_values += clipped
                 for key in ['intervene_flag', 'rlt_switch_flags']:
                     assert not torch.as_tensor(info.get(key, False)).any(), key
                 row.update(previous_state=before['states'].cpu().tolist(),
                            final_state=after['states'].cpu().tolist(),
                            issued_action=issued.cpu().tolist(), controller_input=command.cpu().tolist(),
-                           action_owner=owner, expert_takeover=False)
+                           action_owner=owner, expert_takeover=False, clipped_action_values=clipped)
                 trace.write(json.dumps(row) + '\n')
             result, endpoint = run_episode(env, obs, propose, deadline=deadline, cutoff=cutoff,
                                            gamma=plan['gamma_per_tick'], record_step=record)
         result.update(episode_id=label, environment_seed=seed, policy_seed=policy_seed,
                       deadline_ticks=deadline, collection_cap_ticks=cutoff, action_owner=owner,
+                      clipped_action_values=clipped_values, executed_action_values=8 * result['control_ticks'],
                       initial_observation=initial, endpoint_observation=snapshot(endpoint, 'endpoint'))
         write_json(directory / 'episode.json', result)
         return result
@@ -134,6 +140,32 @@ def run(args, plan):
             rng = torch.Generator(device='cuda:0').manual_seed(policy_seed)
             inference_times = []
             obs, _ = env.reset(seed=seed)
+            first_sft_action = None
+            if args.sft_checkpoint and index == 0:
+                def paired_prediction():
+                    with torch.inference_mode():
+                        action, _ = model.predict_action_batch(obs, mode='eval', rng=
+                            torch.Generator(device='cuda:0').manual_seed(policy_seed))
+                    assert tuple(action.shape) == (1, 10, 8) and torch.isfinite(action).all()
+                    return action
+
+                base_action = paired_prediction()
+                load_started = time.monotonic()
+                assert model.embed_dtype == torch.bfloat16
+                report['sft_loading'], ledger = load_policy_checkpoint(
+                    args.sft_checkpoint, model, OmegaConf.to_container(model_cfg, resolve=True),
+                    weight_hash, upstream['commit'])
+                torch.cuda.synchronize()
+                report['sft_loading']['seconds'] = time.monotonic() - load_started
+                write_json(output / 'sft_parameter_checks.json', ledger)
+                first_sft_action = paired_prediction()
+                difference = float((first_sft_action - base_action).abs().max())
+                assert difference > 0, 'Updated weights did not change the paired prediction'
+                report['paired_prediction'] = {
+                    'environment_seed': seed, 'policy_seed': policy_seed,
+                    'base_action': base_action.cpu().tolist(), 'sft_action': first_sft_action.cpu().tolist(),
+                    'max_absolute_difference': difference, 'extra_control_ticks': 0}
+                write_json(output / 'progress.json', report)
 
             def propose(observation):
                 torch.cuda.synchronize()
@@ -141,15 +173,20 @@ def run(args, plan):
                 with torch.inference_mode():
                     raw, _ = model.predict_action_batch(observation, mode='eval', rng=rng)
                 torch.cuda.synchronize()
+                if first_sft_action is not None and not inference_times:
+                    assert torch.equal(raw, first_sft_action), 'First rollout proposal differs from the loaded-policy check'
+                    report['paired_prediction']['first_rollout_proposal_exact'] = True
                 inference_times.append(time.monotonic() - begin)
                 assert tuple(raw.shape) == (1, 10, 8) and torch.isfinite(raw).all()
                 raw = raw.to(env.device)
                 command = bound_actions(raw, low, high)
+                assert torch.all(command >= low) and torch.all(command <= high)
                 return [(raw[:, i], command[:, i]) for i in range(10)]
 
             result = episode(env, obs, label=f'validation_{index:03d}', seed=seed,
                              deadline=plan['deadline_ticks'], cutoff=plan['deadline_ticks'],
-                             propose=propose, owner='frozen_pi05_base', policy_seed=policy_seed)
+                             propose=propose, owner='frozen_sft_step_16' if args.sft_checkpoint else 'frozen_pi05_base',
+                             policy_seed=policy_seed)
             result['inference_seconds'] = inference_times
             report['episodes'].append(result)
             write_json(output / 'progress.json', report)
@@ -157,7 +194,8 @@ def run(args, plan):
     finally:
         env.env.close()
     fields = ['episode_id', 'environment_seed', 'policy_seed', 'control_ticks', 'policy_calls',
-              'success', 'stop_reason', 'reward_sum', 'discounted_return', 'completion_ticks']
+              'success', 'stop_reason', 'reward_sum', 'discounted_return', 'completion_ticks',
+              'clipped_action_values', 'executed_action_values']
     with (output / 'episodes.csv').open('w', newline='') as stream:
         writer = csv.DictWriter(stream, fieldnames=fields, extrasaction='ignore')
         writer.writeheader()

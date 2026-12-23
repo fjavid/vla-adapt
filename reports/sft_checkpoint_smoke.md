@@ -37,16 +37,18 @@ their trend is not evidence of improved insertion success. Precision is fp32
 parameter storage with native `high` matmul precision, which permits TF32.
 The exact continuation result applies to this fixed runtime/GPU, not arbitrary
 hardware or software changes. This is a persistence check, not a full training
-recipe, selected common backbone, or RL resume test. The updated policy has not
-yet been evaluated in the simulator. M1 remains partial.
+recipe, selected common backbone, or RL resume test. A subsequent
+[simulator evaluation](sft_evaluation.md) on 2026-12-23 returned zero success in
+two validation episodes. M1 remains partial.
 
 ## Artifacts and provenance
 
 On Narval, the retained final checkpoint is
 `artifacts/sft-smoke-13000734/reference/step-16.pt` (5,161,434,107 bytes).
 It requires the original pinned base checkpoint and the project checkpoint
-loader; it is not a standalone RLinf Stage-1 actor directory or direct input to
-the existing evaluator. The halfway checkpoint and resumed final checkpoint are
+loader; it is not a standalone RLinf Stage-1 actor directory. A subsequent
+[evaluation loader](../docs/sft_evaluation.md) supports this checkpoint together
+with the original base. The halfway checkpoint and resumed final checkpoint are
 also retained. Large weights stay on Narval and out of Git.
 
 - Base weights SHA256: `f6391204c480d6c54d31d63601e7963ef23301157df052a4b8183e7b019ce2f1`.

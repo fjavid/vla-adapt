@@ -29,7 +29,9 @@ checkpoint continuation; full task preparation and research RL remain pending.
 - `loader_validation.py`: selects original global frame indices from frozen
   episode splits, then checks native LeRobot/OpenPI windows and input batches.
 - `evaluation.py` / `evaluation_gpu.py`: finite task rewards/endings, fixed
-  validation seeds, diagnostic fixtures, and frozen-base episode records.
+  validation seeds, diagnostic fixtures, and frozen base/SFT policy records.
+- `policy_checkpoint.py`: pinned SFT-to-evaluation loading, inference dtype
+  conversion, configuration checks, and frozen parameter invariance.
 - `learner_probe.py`: one native action-expert SFT update, parameter ownership,
   frozen-weight fingerprints, and phase timing/memory checks.
 - `sft_smoke.py` / `training_checkpoint.py`: bounded native SFT, action-expert/AdamW

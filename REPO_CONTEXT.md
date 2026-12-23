@@ -48,8 +48,11 @@ online seed contracts are recorded; evaluator job `12995555` passed diagnostics
 and two validation episodes, both with zero success. Test seeds remain unused.
 Job `13000734` saved action-expert/AdamW/RNG checkpoints and reproduced updates
 9–16 exactly after a fresh-process restart from update 8. It used 24 physical
-policy updates in total. Updated weights have not been evaluated for task skill;
-the checkpoint format requires the original base and the project loader.
+policy updates in total. Job `13068863` loaded that checkpoint into native
+evaluation with exact post-cast copies and unchanged frozen parameters. The same
+two validation episodes returned zero success, matching the base result; clipping
+increased, mostly for the gripper. The checkpoint format requires the original
+base and project loader. Larger task training and competence remain pending.
 
 ## Domain terms
 

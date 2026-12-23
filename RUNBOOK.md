@@ -24,7 +24,7 @@ handoff. -->
 PYTHONPATH=src .venv/bin/python -m unittest discover -s tests -v
 ```
 
-The three data-runtime tests and the Torch checkpoint test skip locally when their
+The three data-runtime tests and two Torch checkpoint tests skip locally when their
 packages are absent. The Narval inference environment runs all tests, including
 synthetic dataset validation and AdamW continuation. See [demonstration validation](docs/demonstrations.md) for
 the pinned download and offline CPU Slurm job.
@@ -96,7 +96,9 @@ weights. Full-model fine-tuning and research training remain separate work.
 `sbatch scripts/narval/sft_smoke.sbatch`: 16 action-expert updates and a fresh-process
 resume from update 8. It saves weights, AdamW state, RNGs, and contract hashes,
 then requires exact continuation agreement. The saved format requires the pinned
-base checkpoint and is not yet a direct evaluator input.
+base checkpoint. [Saved-policy evaluation](docs/sft_evaluation.md) documents
+`sbatch scripts/narval/evaluate_sft.sbatch`, which loads the pinned update-16
+checkpoint through `--sft-checkpoint` and evaluates the same two validation seeds.
 
 ## Agent instruction check
 

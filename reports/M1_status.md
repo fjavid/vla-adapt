@@ -1,13 +1,14 @@
 # M1 status: bounded checks passed; foundation incomplete
 
-Updated 2026-12-22. Pinned demonstrations, physical action/transform checks, and
+Updated 2026-12-23. Pinned demonstrations, physical action/transform checks, and
 native loader partition/window checks passed on Narval. Fixed evaluation and one
 action-expert SFT update also passed. A 16-update SFT run and exact fresh-process
-checkpoint continuation passed in job `13000734`. This completes the
+checkpoint continuation passed in job `13000734`. Saved-policy evaluation passed
+in job `13068863`, with zero success in two validation episodes. This completes the
 validation scope in `TASKS/m1_demonstration_validation.md` and the runtime checks
 in `TASKS/m1_action_and_loader_validation.md`, not the full M1 milestone or T03
 episode storage contract. Full task training has not started. The latest work is
-in `TASKS/m1_sft_checkpoint_smoke.md`.
+in `TASKS/m1_sft_checkpoint_evaluation.md`.
 
 ## Observed results
 
@@ -116,7 +117,14 @@ an insertion-skilled reference checkpoint, or a full training pipeline.
 The [SFT checkpoint smoke](sft_checkpoint_smoke.md) saved checkpoints at updates
 8 and 16, then exactly reproduced updates 9–16 in a fresh process. It preserved
 all frozen parameters and the source checkpoint. This validates bounded native
-SFT persistence, not insertion competence, evaluation loading, or RL resume.
+SFT persistence, not insertion competence or RL resume.
+
+The [saved-policy evaluation](sft_evaluation.md) verified loading all 190 updated
+action-expert tensors into native mixed-precision inference, preserving all 477
+frozen tensors. Paired predictions changed and matched the actual first rollout
+proposal. Both validation episodes timed out with zero success, matching the base
+result. Executed-component clipping increased from 1/4800 to 451/4800, mostly
+gripper commands. All controller inputs stayed within bounds. Test seeds remain unused.
 
 Remaining work includes task preparation with validation-based selection,
 full transition storage/replay and actual RL target
@@ -133,4 +141,6 @@ Claude reviewed the fixed evaluator and final evidence with no blockers.
 Claude independently reviewed the one-update learner probe and evidence:
 no blockers, ready to commit; zero review-driven fixes.
 Claude independently reviewed the 16-update SFT/checkpoint run and final evidence:
+no blockers, ready to commit; zero review-driven fixes.
+Claude independently reviewed saved-policy evaluation and its final evidence:
 no blockers, ready to commit; zero review-driven fixes.

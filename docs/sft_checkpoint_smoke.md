@@ -39,8 +39,9 @@ Each `.pt` file contains action-expert parameters, AdamW moments and step counte
 the completed-update counter, and Python/NumPy/Torch CPU/CUDA RNG states. Its JSON
 sidecar records file size, file digest, contract digest, and logical state digests.
 The original base checkpoint is required to reconstruct the frozen parameters.
-This format is consumed by `vla_adapt.training_checkpoint.load_checkpoint`; it is
-not a standalone RLinf Stage-1 actor or a direct evaluator input. New output
+This format is consumed by `vla_adapt.training_checkpoint.load_checkpoint` for
+resume, and by the [saved-policy evaluator](sft_evaluation.md) for bounded
+inference using the original base. It is not a standalone RLinf Stage-1 actor. New output
 directories and checkpoint filenames are required. Three checkpoints together
 must stay below 20 GiB.
 

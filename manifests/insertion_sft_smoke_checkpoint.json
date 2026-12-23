@@ -1,0 +1,13 @@
+{
+  "format": "vla-adapt-action-expert-sft",
+  "source_job": "13000734",
+  "source_path": "artifacts/sft-smoke-13000734/reference/step-16.pt",
+  "selection": "fixed smoke budget of 16 updates; not selected using validation",
+  "step": 16,
+  "bytes": 5161434107,
+  "sha256": "3ae0bd90abe1b7068290c49f64dd493c4fc73850324dc5a48e8be4f623986419",
+  "contract_sha256": "f4d8363c69a8c8a80547c5949aefba864cb4419a3f0bd5079e5ec8ae8bc2d193",
+  "parameters_sha256": "9896e257838991ed9faf76953428aff734cd5dd02fe4be6fec38964e3a47795e",
+  "base_sha256": "f6391204c480d6c54d31d63601e7963ef23301157df052a4b8183e7b019ce2f1",
+  "upstream_commit": "c663d6f32ecc251ce5c16ca7b09a86a5544bdbdf"
+}

@@ -1,7 +1,7 @@
 {
   "milestone": "M1",
   "status": "partial",
-  "updated": "2026-12-22",
+  "updated": "2026-12-23",
   "checks": {
     "pinned_demonstration_integrity": "passed",
     "whole_episode_partitions": "passed",
@@ -13,6 +13,7 @@
     "reward_termination_evaluator": "bounded_check_passed",
     "learner_update_profile": "action_expert_sft_passed",
     "sft_checkpoint_resume": "exact_fresh_process_continuation_passed",
+    "sft_checkpoint_evaluation": "loading_and_bounded_evaluation_passed_zero_of_two_success",
     "native_action_chunk_parity": "passed"
   },
   "evidence": {
@@ -55,6 +56,22 @@
       "reward_contract": "manifests/insertion_reward_contract.json",
       "report": "artifacts/evaluation-12995555/validation.json"
     },
+    "sft_evaluation": {
+      "narval_job_id": "13068863",
+      "slurm_state": "COMPLETED",
+      "exit_code": "0:0",
+      "training_step": 16,
+      "total_control_ticks": 606,
+      "validation_episodes": 2,
+      "policy_successes": 0,
+      "test_episodes_run": 0,
+      "loaded_parameter_tensors": 190,
+      "changed_parameter_tensors_after_cast": 190,
+      "frozen_parameters_unchanged": true,
+      "clipped_policy_action_components": 451,
+      "executed_policy_action_components": 4800,
+      "report": "artifacts/evaluation-sft-13068863/validation.json"
+    },
     "sft_checkpoint_smoke": {
       "narval_job_id": "13000734",
       "slurm_state": "COMPLETED",
@@ -64,7 +81,7 @@
       "fresh_process_resume_from_update": 8,
       "exact_continuation": true,
       "frozen_parameters_unchanged": true,
-      "updated_policy_evaluated": false,
+      "updated_policy_evaluated": true,
       "report": "artifacts/sft-smoke-13000734/comparison.json"
     },
     "learner_probe": {
