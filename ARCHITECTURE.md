@@ -14,7 +14,9 @@ A small project package orchestrates bounded checks around pinned RLinf code.
 Local commands use the standard library; the separate GPU worker imports the
 Linux ML/simulator stack only after launch. Fixed evaluation and a one-update
 SFT probe support feasibility checks. A bounded multi-step SFT runner checks
-checkpoint continuation; full task preparation and research RL remain pending.
+checkpoint continuation. A full-training-split pilot adds fixed-budget checkpoints
+and shared-seed validation selection; it has not established insertion competence.
+Full task preparation and research RL remain pending.
 
 ## Modules
 
@@ -36,6 +38,8 @@ checkpoint continuation; full task preparation and research RL remain pending.
   frozen-weight fingerprints, and phase timing/memory checks.
 - `sft_smoke.py` / `training_checkpoint.py`: bounded native SFT, action-expert/AdamW
   checkpoints tied to the original base, RNG restoration, and exact continuation checks.
+- `sft_pilot.py`: training-episode sampling, scheduled updates, fixed in-sample
+  loss probes, checkpoint pins, and declared validation-based pilot selection.
 - `scripts/narval/smoke.sbatch`: one-node Slurm entry point.
 - `demonstrations.py`: pinned source integrity, complete-episode partitions,
   image/numeric checks, and train-only normalization; imports CPU data packages

@@ -17,8 +17,11 @@ PYTHONPATH=src .venv/bin/python -m vla_adapt.evaluation \
 ```
 
 Without `--sft-checkpoint`, the evaluator still runs the original base policy.
+`--validation-episodes` selects a prefix of the frozen validation seeds (default
+two); `--sft-manifest` can supply a generated pilot checkpoint pin. Its default is
+the tracked update-16 pin. These options support the [SFT pilot](sft_pilot.md).
 With it, `policy_checkpoint.py` verifies the file against
-`manifests/insertion_sft_smoke_checkpoint.json`, then checks the saved training
+the selected manifest, then checks the saved training
 contract, parameter-state digest, base hash, pinned upstream revision, and all
 source/split/normalization/action manifest hashes. The evaluation configuration
 must match training after the explicit changes to evaluation mode, per-episode

@@ -34,8 +34,9 @@ connect as `fjavid@narval.alliancecan.ca` with the user available for Duo.
 Current code supports bounded M0/M1 feasibility checks. Simulator rendering and a bounded
 official π0.5 base-model rollout have passed on one Narval A100. The base uses
 the intended Panda interface but is not task-trained. Insertion competence remains
-unverified. A one-update action-expert SFT probe and a 16-update checkpoint smoke
-have passed; full task training remains pending.
+unverified. A one-update action-expert SFT probe, a 16-update checkpoint smoke,
+and a 1,000-update pilot over all training episodes have passed their runtime checks;
+an insertion-skilled common checkpoint remains pending.
 The pinned 400-episode demonstration dataset has passed stored-data validation;
 whole-episode partitions and train-only normalization are frozen in `manifests/`.
 Physical action checks, normalization round trips, and native chunk parity passed
@@ -52,7 +53,14 @@ policy updates in total. Job `13068863` loaded that checkpoint into native
 evaluation with exact post-cast copies and unchanged frozen parameters. The same
 two validation episodes returned zero success, matching the base result; clipping
 increased, mostly for the gripper. The checkpoint format requires the original
-base and project loader. Larger task training and competence remain pending.
+base and project loader. Job `13070725` completed 1,000 fresh action-expert SFT
+updates over all 320 training episodes and evaluated base/500/1000 on ten shared
+validation seeds. Each scored 0/10. Fixed training-probe loss fell from 0.1012 to
+0.0476, while clipping rose from 0.17% to 2.04% and 9.17%. The declared tie-break
+selects update 500 provisionally; update 1000 is the final training checkpoint.
+Both remain on Narval. See `reports/sft_pilot.md` and the explicitly provisional
+`manifests/insertion_sft_pilot_selected_checkpoint.json`. Inspect failed rollouts
+and gripper behavior before expanding the training budget. M1 remains partial.
 
 ## Domain terms
 

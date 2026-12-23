@@ -14,7 +14,9 @@
     "learner_update_profile": "action_expert_sft_passed",
     "sft_checkpoint_resume": "exact_fresh_process_continuation_passed",
     "sft_checkpoint_evaluation": "loading_and_bounded_evaluation_passed_zero_of_two_success",
-    "native_action_chunk_parity": "passed"
+    "native_action_chunk_parity": "passed",
+    "sft_full_training_split_pilot": "completed_validation_selection_zero_of_ten_for_base_and_both_checkpoints",
+    "common_task_checkpoint_competence": "not_established"
   },
   "evidence": {
     "narval_job_id": "12906906",
@@ -93,11 +95,44 @@
       "frozen_parameters": 2923335408,
       "frozen_tensors_unchanged": true,
       "report": "artifacts/learner-probe-12995724/validation.json"
+    },
+    "sft_pilot": {
+      "narval_job_id": "13070725",
+      "slurm_state": "COMPLETED",
+      "exit_code": "0:0",
+      "training_seed": 20261223,
+      "physical_optimizer_updates": 1000,
+      "training_episodes": 320,
+      "unique_training_windows": 982,
+      "checkpoint_steps": [
+        500,
+        1000
+      ],
+      "selected_step": 500,
+      "final_training_step": 1000,
+      "validation_episodes_per_policy": 10,
+      "successes_base_500_1000": [
+        0,
+        0,
+        0
+      ],
+      "clipped_components_base_500_1000": [
+        41,
+        489,
+        2201
+      ],
+      "executed_components_per_policy": 24000,
+      "total_control_ticks": 9018,
+      "test_episodes_run": 0,
+      "frozen_parameters_unchanged": true,
+      "provisional_pilot_only": true,
+      "selected_checkpoint_manifest": "manifests/insertion_sft_pilot_selected_checkpoint.json",
+      "report": "artifacts/sft-pilot-13070725/comparison.json"
     }
   },
   "training_run": true,
   "layout_disjointness_verified": false,
   "demonstration_success_reverified": false,
-  "training_scope": "one-update probe plus 16-update SFT smoke with eight repeated continuation updates; no full task training run",
+  "training_scope": "one-update probe, 16-update SFT smoke with eight repeated continuation updates, and a fresh 1000-update full-training-split pilot; common checkpoint competence remains unestablished",
   "full_training_run": false
 }

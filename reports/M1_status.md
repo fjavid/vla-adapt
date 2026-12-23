@@ -7,8 +7,10 @@ checkpoint continuation passed in job `13000734`. Saved-policy evaluation passed
 in job `13068863`, with zero success in two validation episodes. This completes the
 validation scope in `TASKS/m1_demonstration_validation.md` and the runtime checks
 in `TASKS/m1_action_and_loader_validation.md`, not the full M1 milestone or T03
-episode storage contract. Full task training has not started. The latest work is
-in `TASKS/m1_sft_checkpoint_evaluation.md`.
+episode storage contract. A full-training-split 1,000-update pilot now completed
+in job `13070725`; base/500/1000 each scored 0/10 on shared validation seeds.
+The latest work is in `TASKS/m1_sft_pilot.md`. A competent common checkpoint
+remains unestablished.
 
 ## Observed results
 
@@ -126,7 +128,15 @@ proposal. Both validation episodes timed out with zero success, matching the bas
 result. Executed-component clipping increased from 1/4800 to 451/4800, mostly
 gripper commands. All controller inputs stayed within bounds. Test seeds remain unused.
 
-Remaining work includes task preparation with validation-based selection,
+The [full-training-split pilot](sft_pilot.md) completed 1,000 updates over all
+320 training episodes, with fixed probes and saved checkpoints at 500/1000.
+Training-probe loss fell from 0.1012 to 0.0476. Base/500/1000 each scored 0/10 on
+ten shared validation seeds; clipping increased from 0.17% to 2.04% and 9.17%.
+The declared success/earlier-step rule selects update 500 provisionally, while
+update 1000 remains the final checkpoint. This is not a promotion to the common
+research backbone. Inspect failed rollouts and gripper behavior before scaling.
+
+Remaining work includes establishing a competent common task checkpoint,
 full transition storage/replay and actual RL target
 tests, and broader reproducibility checks. M1 stays partial. The progress record is
 [M1_checklist.json](M1_checklist.json).
@@ -144,3 +154,5 @@ Claude independently reviewed the 16-update SFT/checkpoint run and final evidenc
 no blockers, ready to commit; zero review-driven fixes.
 Claude independently reviewed saved-policy evaluation and its final evidence:
 no blockers, ready to commit; zero review-driven fixes.
+Claude independently reviewed the full-training-split pilot and final evidence:
+no blockers, ready to commit; zero blocking review fixes.

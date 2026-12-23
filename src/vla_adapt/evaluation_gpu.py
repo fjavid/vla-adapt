@@ -154,7 +154,7 @@ def run(args, plan):
                 assert model.embed_dtype == torch.bfloat16
                 report['sft_loading'], ledger = load_policy_checkpoint(
                     args.sft_checkpoint, model, OmegaConf.to_container(model_cfg, resolve=True),
-                    weight_hash, upstream['commit'])
+                    weight_hash, upstream['commit'], args.sft_manifest)
                 torch.cuda.synchronize()
                 report['sft_loading']['seconds'] = time.monotonic() - load_started
                 write_json(output / 'sft_parameter_checks.json', ledger)
@@ -185,7 +185,7 @@ def run(args, plan):
 
             result = episode(env, obs, label=f'validation_{index:03d}', seed=seed,
                              deadline=plan['deadline_ticks'], cutoff=plan['deadline_ticks'],
-                             propose=propose, owner='frozen_sft_step_16' if args.sft_checkpoint else 'frozen_pi05_base',
+                             propose=propose, owner=f'frozen_{plan["policy"]}',
                              policy_seed=policy_seed)
             result['inference_seconds'] = inference_times
             report['episodes'].append(result)
@@ -204,6 +204,6 @@ def run(args, plan):
                   elapsed_seconds=time.monotonic() - started,
                   torch_peak_allocated_bytes=torch.cuda.max_memory_allocated(),
                   torch_peak_reserved_bytes=torch.cuda.max_memory_reserved(),
-                  scope='two nominal validation episodes, not a success-rate estimate or full M1')
+                  scope=f'{len(report["episodes"])} nominal validation episodes from one policy, not a full M1 or final study')
     write_json(output / 'validation.json', report)
     print(json.dumps({'status': 'passed', 'control_ticks': used_ticks, 'output': str(output)}))

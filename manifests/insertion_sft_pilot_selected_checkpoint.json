@@ -1,0 +1,22 @@
+{
+  "base_sha256": "f6391204c480d6c54d31d63601e7963ef23301157df052a4b8183e7b019ce2f1",
+  "bytes": 5161531579,
+  "contract_sha256": "fd654368231e4be6539bcf2741a62c1f3e66bc4a802b56af6736f587dbee85d6",
+  "format": "vla-adapt-action-expert-sft",
+  "parameters_sha256": "5f3532be983c72e26f427497a3d0e52fa546325c0b5e34ae55d176e716adeec7",
+  "provisional_pilot_only": true,
+  "selection": "most validation successes among steps 500 and 1000; ties choose the earlier step; base is reported separately",
+  "sha256": "008d2c051634c5c5efc931c9fc663750f694d777b1838627383eb010f99f9bef",
+  "source_job": "13070725",
+  "source_path": "artifacts/sft-pilot-13070725/training/step-500.pt",
+  "step": 500,
+  "upstream_commit": "c663d6f32ecc251ce5c16ca7b09a86a5544bdbdf",
+  "validation": {
+    "clipped_components": 489,
+    "episodes": 10,
+    "executed_components": 24000,
+    "report": "artifacts/sft-pilot-13070725/evaluation-500/validation.json",
+    "step": 500,
+    "successes": 0
+  }
+}

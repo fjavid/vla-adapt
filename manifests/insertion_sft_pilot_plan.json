@@ -1,0 +1,31 @@
+{
+  "name": "insertion_action_expert_pilot_1000",
+  "initialization": "pinned official pi05 base",
+  "updates": 1000,
+  "batch_size": 1,
+  "seed": 20261223,
+  "sampling": "shuffled training-episode cycles; one uniformly sampled complete 10-action window per episode visit",
+  "checkpoint_steps": [500, 1000],
+  "optimizer": {
+    "lr": 0.000025,
+    "betas": [0.9, 0.95],
+    "eps": 0.00000001,
+    "weight_decay": 0.0000000001,
+    "foreach": false
+  },
+  "warmup_updates": 50,
+  "final_learning_rate": 0.0000025,
+  "scheduler": "linear warmup then cosine decay, indexed by the next 1-based optimizer update",
+  "clip_grad_norm": 1.0,
+  "training_probe_windows": 16,
+  "training_probe_seed": 9001,
+  "validation_seeds": [200000, 200001, 200002, 200003, 200004, 200005, 200006, 200007, 200008, 200009],
+  "selection_rule": "most validation successes among steps 500 and 1000; ties choose the earlier step; base is reported separately",
+  "test_episodes": 0,
+  "max_total_control_ticks": 9030,
+  "max_checkpoint_bytes": 12884901888,
+  "allocation": "one A100, 64 GiB host RAM, 60 minutes",
+  "training_worker_seconds": 1200,
+  "evaluation_worker_seconds_each": 480,
+  "scope": "single-seed pilot; selected checkpoint is provisional and is not a final common backbone"
+}

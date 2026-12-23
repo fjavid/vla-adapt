@@ -45,9 +45,9 @@ def apply_parameters(model, parameters):
                    'before': before[name], 'after': after[name]} for name, p in named.items()}
 
 
-def load_policy_checkpoint(path, model, model_config, base_sha256, upstream_commit):
+def load_policy_checkpoint(path, model, model_config, base_sha256, upstream_commit, manifest_path=MANIFEST):
     import torch
-    pin = json.loads(MANIFEST.read_text())
+    pin = json.loads(manifest_path.read_text())
     assert base_sha256 == pin['base_sha256'] and upstream_commit == pin['upstream_commit']
     assert path.stat().st_size == pin['bytes'] and file_digest(path) == pin['sha256']
     state = torch.load(path, map_location='cpu', weights_only=True)
@@ -65,7 +65,7 @@ def load_policy_checkpoint(path, model, model_config, base_sha256, upstream_comm
     # Training optimizer and RNG state are deliberately not installed in evaluation.
     del state['optimizer'], state['rng']
     ledger = apply_parameters(model, state['parameters'])
-    return {'manifest': str(MANIFEST), 'manifest_sha256': file_digest(MANIFEST),
+    return {'manifest': str(manifest_path), 'manifest_sha256': file_digest(manifest_path),
             'checkpoint_sha256': pin['sha256'], 'training_step': state['step'],
             'training_contract_sha256': pin['contract_sha256'],
             'fp32_parameters_sha256': pin['parameters_sha256'],
