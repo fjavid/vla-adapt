@@ -43,6 +43,23 @@ Validate with synthetic analytical traces, an instrumented episode loop and
 dry-run checks. Independently review implementation, analysis, and honest runtime
 limits before commit/push. Original reports and scientific contracts stay intact.
 
+## Batch 2: Complete local artifact checks
+
+Status: complete; native execution remains pending
+
+The user asked to finish useful local work while Narval is unavailable. Require
+all scheduled, reached intermediate snapshots and both camera files before the
+replay can pass. Check snapshot state against the corresponding post-step state
+and event summaries against the per-tick native metrics. Exercise the actual
+observation-recording helper locally, including an early terminal event and a
+full deadline. Label CSV rows with the run purpose and policy so selected-case
+diagnosis remains identifiable outside its directory. No new GPU requests,
+training changes, simulator contracts, or expanded experiment scope.
+
+Acceptance: local analytical/integration tests pass; independent review approves
+the small change; code/docs are committed and pushed. Native execution remains
+the outstanding gate below. After local preparation is complete, wait for Narval.
+
 ## Execution gate
 
 On 2026-12-24 Narval SSH timed out; the previous session recorded the announced
@@ -72,3 +89,15 @@ The verdict is `artifacts/failure-diagnosis-review.json`; zero review fixes.
 No GPU execution is claimed. Nonblocking notes: investigate reset/reconfiguration
 if seed-200009 parity differs; native intermediate-snapshot coverage still needs
 the GPU run; the existing CSV needs its accompanying labeled `validation.json`.
+
+For the local follow-up, Codex added checks for required snapshot coverage,
+camera-file presence, post-step state matching, and aggregate/trace consistency.
+The production recording helper now runs in local early-success/deadline tests;
+CSV output includes purpose/policy labels. All 37 local tests completed with
+31 passes and six runtime-dependent skips. Claude independently approved the
+follow-up with no blockers (`artifacts/failure-diagnosis-local-completion-review.json`);
+zero review fixes. The reviewer inspected code and tests without rerunning them.
+One nonblocking note remains: full replay fixture tests stop before the first
+snapshot, while reached-snapshot validation is covered directly and through the
+production observer/episode-loop tests. The GPU gate remains unchecked.
+Local preparation is complete. Wait for Narval before the diagnostic replay.

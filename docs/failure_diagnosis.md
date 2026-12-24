@@ -46,7 +46,10 @@ and actual snapshot ticks. They do not label a single causal failure stage.
 Outputs go to a fresh `artifacts/failure-diagnosis-JOB/` directory, with separate
 `base`, `evaluation-500`, and `evaluation-1000` reports, traces, and images.
 `replay_parity.json` is written only after exact comparison with the original
-matching cases passes. Cases are joined by environment seed, not episode index:
+matching cases and diagnostic completeness checks pass. Every scheduled snapshot
+up to the actual stop tick must be present with both camera files; its recorded
+state must equal the corresponding post-step state. Per-episode event summaries
+must match the per-tick metrics. Cases are joined by environment seed, not episode index:
 seed 200009 is episode 9 in the original evaluation and episode 1 in this replay.
 Timing measurements can differ; actions, recorded physical outcomes, and
 initial/final PNGs must match. A mismatch ends the job with an error and must be
@@ -56,9 +59,11 @@ the ten-seed pilot checkpoint selector.
 
 If only seed 200009 differs, inspect reset/reconfiguration behavior before
 attributing drift to the policy: its position in the reset sequence changed.
-Read `episodes.csv` with its accompanying `validation.json`; the existing CSV
-columns do not carry the exploratory-diagnosis label themselves. Intermediate
-snapshot coverage also remains a native-run check.
+New `episodes.csv` files include `purpose` and `policy` on every row, distinguishing
+ordinary validation from `failure_diagnosis` even when a CSV is copied separately.
+Older CSVs still require their accompanying `validation.json` for that context.
+Snapshot scheduling and completeness are tested locally using the production
+recording helper. Actual PNG capture and native metric values still need the GPU run.
 
 The next scientific decision comes after inspecting these metrics and images.
 Keep the frozen data/normalization/action contracts and original pilot results
@@ -66,3 +71,5 @@ unchanged until evidence supports a specific change.
 
 Claude independently approved this local preparation with no blockers. That
 approval does not certify the pending GPU execution or replay parity.
+Claude also approved the local completeness and CSV changes with no blockers.
+Local preparation is complete; execution is paused until Narval is available.

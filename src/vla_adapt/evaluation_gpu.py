@@ -1,17 +1,16 @@
 """Narval frozen-policy evaluation and separately labeled native fixtures."""
 
-import csv
 import importlib.metadata
 import json
 from pathlib import Path
 import sys
 import time
 
-from .evaluation import run_episode
+from .evaluation import run_episode, write_episode_csv
 from .gpu_smoke import build_configs
 from .policy_checkpoint import load_policy_checkpoint
 from .provenance import file_digest, read_lock, verify_upstream, write_json
-from .rollout_diagnostics import summarize_task_trace, task_snapshot
+from .rollout_diagnostics import record_task_diagnostics, summarize_task_trace
 from .smoke import bound_actions
 
 
@@ -84,10 +83,8 @@ def run(args, plan):
                            issued_action=issued.cpu().tolist(), controller_input=command.cpu().tolist(),
                            action_owner=owner, expert_takeover=False, clipped_action_values=clipped)
                 if plan['purpose'] == 'failure_diagnosis' and owner != 'diagnostic_fixture':
-                    row['task_diagnostics'] = task_snapshot(info)
-                    assert row['task_diagnostics']['success_current'] == row['success']
-                    if row['tick'] in plan['diagnostic_snapshot_ticks']:
-                        row['observation_snapshot'] = snapshot(after, f'tick_{row["tick"]:03d}')
+                    record_task_diagnostics(row, info, lambda label: snapshot(after, label),
+                                            plan['diagnostic_snapshot_ticks'])
                     diagnostic_rows.append(row)
                 trace.write(json.dumps(row) + '\n')
             result, endpoint = run_episode(env, obs, propose, deadline=deadline, cutoff=cutoff,
@@ -204,13 +201,7 @@ def run(args, plan):
             print(f'Validation seed {seed}: {result["stop_reason"]}, {result["control_ticks"]} ticks', flush=True)
     finally:
         env.env.close()
-    fields = ['episode_id', 'environment_seed', 'policy_seed', 'control_ticks', 'policy_calls',
-              'success', 'stop_reason', 'reward_sum', 'discounted_return', 'completion_ticks',
-              'clipped_action_values', 'executed_action_values']
-    with (output / 'episodes.csv').open('w', newline='') as stream:
-        writer = csv.DictWriter(stream, fieldnames=fields, extrasaction='ignore')
-        writer.writeheader()
-        writer.writerows(report['episodes'])
+    write_episode_csv(output / 'episodes.csv', report['episodes'], plan)
     report.update(status='passed', total_control_ticks=used_ticks,
                   elapsed_seconds=time.monotonic() - started,
                   torch_peak_allocated_bytes=torch.cuda.max_memory_allocated(),

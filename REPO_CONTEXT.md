@@ -72,6 +72,11 @@ under base/500/1000, recording native grasp/alignment measurements and intermedi
 images with a post-run parity check. Narval SSH currently times out during the
 announced shutdown: this diagnostic replay has not run. Resume with that task;
 do not increase training or claim the new telemetry has been validated on GPU.
+Local follow-up now checks that diagnostic replays contain all reached snapshot
+times, both camera files, matching post-step state, and consistent summaries.
+New CSV rows include run purpose and policy. The local suite has 31 passes and
+six runtime-dependent skips; native images/metrics and replay parity remain
+pending. After the reviewed local preparation, wait for Narval to return.
 
 ## Domain terms
 

@@ -23,6 +23,14 @@ def task_snapshot(info):
     return snapshot
 
 
+def record_task_diagnostics(row, info, snapshot, snapshot_ticks):
+    """Attach existing info and, at selected ticks, the post-step observation."""
+    row['task_diagnostics'] = task_snapshot(info)
+    assert row['task_diagnostics']['success_current'] == row['success']
+    if row['tick'] in snapshot_ticks:
+        row['observation_snapshot'] = snapshot(f'tick_{row["tick"]:03d}')
+
+
 def summarize_task_trace(rows):
     """Report events separately: geometric alignment need not follow a grasp."""
     assert rows
@@ -36,6 +44,22 @@ def summarize_task_trace(rows):
         'distance_units': 'metres; peg_head_hole_x is signed in the hole frame',
         'snapshot_ticks': [row['tick'] for row in rows if 'observation_snapshot' in row],
     }
+
+
+def validate_diagnostic_episode(episode, rows, directory):
+    """A complete replay includes reached snapshots and consistent summaries."""
+    assert rows and [row['tick'] for row in rows] == list(range(1, episode['control_ticks'] + 1))
+    expected = [tick for tick in SNAPSHOT_TICKS if tick <= episode['control_ticks']]
+    assert [row['tick'] for row in rows if 'observation_snapshot' in row] == expected, 'Snapshot schedule mismatch'
+    for row in rows:
+        assert task_snapshot(row['task_diagnostics']) == row['task_diagnostics']
+        assert row['task_diagnostics']['success_current'] == row['success']
+        if 'observation_snapshot' in row:
+            snapshot = row['observation_snapshot']
+            assert snapshot['state'] == row['final_state'], 'Snapshot is not the post-step state'
+            for view in ['main_image', 'wrist_image']:
+                assert (directory / snapshot[view]).is_file(), (row['tick'], view)
+    assert episode['failure_diagnosis'] == summarize_task_trace(rows), 'Diagnostic summary mismatch'
 
 
 def gripper_summary(rows, finger_q01):
@@ -113,6 +137,7 @@ def compare_replay(original_root, replay_root):
         assert before['status'] == after['status'] == 'passed'
         assert not before['test_episodes_run'] and not after['test_episodes_run']
         assert after['plan']['purpose'] == 'failure_diagnosis'
+        assert after['plan']['diagnostic_snapshot_ticks'] == SNAPSHOT_TICKS
         assert after['plan']['environment_seeds'] == [200000, 200009]
         assert [e['environment_seed'] for e in after['episodes']] == [200000, 200009]
         for key in ['weights_sha256', 'manifest_sha256', 'packages']:
@@ -131,14 +156,11 @@ def compare_replay(original_root, replay_root):
             old_rows = [json.loads(s) for s in (old / 'ticks.jsonl').read_text().splitlines()]
             new_rows = [json.loads(s) for s in (new / 'ticks.jsonl').read_text().splitlines()]
             assert len(old_rows) == len(new_rows) == episode['control_ticks']
+            validate_diagnostic_episode(episode, new_rows, new)
             for old_row, new_row in zip(old_rows, new_rows):
-                assert task_snapshot(new_row['task_diagnostics']) == new_row['task_diagnostics']
                 comparable = {k: v for k, v in new_row.items()
                               if k not in ['task_diagnostics', 'observation_snapshot']}
                 assert old_row == comparable, (label, seed, old_row['tick'])
-                if 'observation_snapshot' in new_row:
-                    for view in ['main_image', 'wrist_image']:
-                        assert (new / new_row['observation_snapshot'][view]).is_file()
             for endpoint in ['initial_observation', 'endpoint_observation']:
                 for view in ['main_image', 'wrist_image']:
                     assert file_digest(old / old_episode[endpoint][view]) == file_digest(new / episode[endpoint][view]), (label, seed, endpoint, view)

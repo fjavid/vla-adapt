@@ -1,12 +1,24 @@
 """Single-environment, finite-task evaluation without automatic reset."""
 
 import argparse
+import csv
 import json
 from pathlib import Path
 
 
 def discounted_return(rewards, gamma):
     return sum(gamma ** i * reward for i, reward in enumerate(rewards))
+
+
+def write_episode_csv(path, episodes, plan):
+    fields = ['purpose', 'policy', 'episode_id', 'environment_seed', 'policy_seed',
+              'control_ticks', 'policy_calls', 'success', 'stop_reason', 'reward_sum',
+              'discounted_return', 'completion_ticks', 'clipped_action_values', 'executed_action_values']
+    with path.open('w', newline='') as stream:
+        writer = csv.DictWriter(stream, fieldnames=fields, extrasaction='ignore')
+        writer.writeheader()
+        writer.writerows({**episode, 'purpose': plan['purpose'], 'policy': plan['policy']}
+                         for episode in episodes)
 
 
 def run_episode(env, observation, propose, *, deadline, cutoff, gamma, record_step):

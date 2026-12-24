@@ -88,9 +88,15 @@ recorded hashes; the new evaluator is a later version.
 Cached native simulator and Stage-1 recipe sources were rechecked byte-for-byte
 against GitHub revision `c663d6f32ecc251ce5c16ca7b09a86a5544bdbdf`. Native diagnostic
 definitions are in `rlinf/envs/sim/maniskill/peg_insertion_side_variants.py`.
-Local tests: **29 passed, six runtime-dependent skips** (35 total), including
+Local tests after the local follow-up: **31 passed, six runtime-dependent skips**
+(37 total), including
 analytical gripper counts, independent event timing, instrumented episode-loop
 parity, selected-case dry-runs, input hashes, and replay mismatch detection.
+The production recording helper is tested through early success at tick 25 and
+a full 300-tick deadline. Completeness checks reject missing reached snapshots,
+missing camera files, stale snapshot states, and inconsistent event summaries.
+CSV exports now carry explicit purpose and policy columns. These are local checks,
+not evidence that native camera capture or the GPU replay has run.
 Slurm shell syntax passed. Native scalar conversion, snapshots, and replay parity
 still need their Narval run. No new GPU or training results are claimed.
 
@@ -100,3 +106,6 @@ the local preparation and recorded findings: no blockers, ready to commit;
 zero review fixes (`artifacts/failure-diagnosis-review.json`). The reviewer checked
 native source semantics and recorded aggregate evidence, without rerunning tests
 or inspecting remote images. Native execution and replay parity remain pending.
+Claude also approved the local completeness/CSV follow-up with no blockers and
+zero review fixes (`artifacts/failure-diagnosis-local-completion-review.json`).
+Local preparation is complete; the next step remains the Narval diagnostic replay.
