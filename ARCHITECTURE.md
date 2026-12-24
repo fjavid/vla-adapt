@@ -40,6 +40,8 @@ Full task preparation and research RL remain pending.
   checkpoints tied to the original base, RNG restoration, and exact continuation checks.
 - `sft_pilot.py`: training-episode sampling, scheduled updates, fixed in-sample
   loss probes, checkpoint pins, and declared validation-based pilot selection.
+- `rollout_diagnostics.py`: offline gripper/trace analysis, native task-metric
+  serialization, independent event summaries, and selected-case replay comparison.
 - `scripts/narval/smoke.sbatch`: one-node Slurm entry point.
 - `demonstrations.py`: pinned source integrity, complete-episode partitions,
   image/numeric checks, and train-only normalization; imports CPU data packages

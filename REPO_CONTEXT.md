@@ -62,6 +62,17 @@ Both remain on Narval. See `reports/sft_pilot.md` and the explicitly provisional
 `manifests/insertion_sft_pilot_selected_checkpoint.json`. Inspect failed rollouts
 and gripper behavior before expanding the training budget. M1 remains partial.
 
+On 2026-12-24, local failure analysis found that 97% of update-1000 excessive
+closing commands followed finger separation below 1 mm. Most rollouts spend long
+periods closed, below the central demonstration finger-position range. This
+suggests inspecting grasp acquisition/retention, but no grasp/contact conclusion
+is supported without native task metrics or images. See `reports/sft_failure_analysis.md`.
+`TASKS/m1_failure_diagnosis.md` prepares an opt-in replay of seeds 200000/200009
+under base/500/1000, recording native grasp/alignment measurements and intermediate
+images with a post-run parity check. Narval SSH currently times out during the
+announced shutdown: this diagnostic replay has not run. Resume with that task;
+do not increase training or claim the new telemetry has been validated on GPU.
+
 ## Domain terms
 
 Vocabulary specific to this project. It belongs here and in `ARCHITECTURE.md`,

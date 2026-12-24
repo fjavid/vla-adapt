@@ -11,6 +11,7 @@ from .evaluation import run_episode
 from .gpu_smoke import build_configs
 from .policy_checkpoint import load_policy_checkpoint
 from .provenance import file_digest, read_lock, verify_upstream, write_json
+from .rollout_diagnostics import summarize_task_trace, task_snapshot
 from .smoke import bound_actions
 
 
@@ -48,7 +49,8 @@ def run(args, plan):
               'manifest_sha256': {p: file_digest(p) for p in paths},
               'code_sha256': {p: file_digest(Path(__file__).parent / p)
                              for p in ['evaluation.py', 'evaluation_gpu.py', 'gpu_smoke.py',
-                                       'policy_checkpoint.py', 'learner_probe.py', 'training_checkpoint.py']},
+                                       'policy_checkpoint.py', 'learner_probe.py', 'training_checkpoint.py',
+                                       'rollout_diagnostics.py']},
               'packages': {p: importlib.metadata.version(p) for p in ['torch', 'mani_skill', 'sapien', 'rlinf-openpi']},
               'diagnostics': [], 'episodes': [], 'training_run': False, 'test_episodes_run': 0}
     write_json(output / 'progress.json', report)
@@ -68,6 +70,7 @@ def run(args, plan):
 
         initial = snapshot(obs, 'initial')
         clipped_values = 0
+        diagnostic_rows = []
         with (directory / 'ticks.jsonl').open('w') as trace:
             def record(row, before, after, issued, command, info):
                 nonlocal used_ticks, clipped_values
@@ -80,6 +83,12 @@ def run(args, plan):
                            final_state=after['states'].cpu().tolist(),
                            issued_action=issued.cpu().tolist(), controller_input=command.cpu().tolist(),
                            action_owner=owner, expert_takeover=False, clipped_action_values=clipped)
+                if plan['purpose'] == 'failure_diagnosis' and owner != 'diagnostic_fixture':
+                    row['task_diagnostics'] = task_snapshot(info)
+                    assert row['task_diagnostics']['success_current'] == row['success']
+                    if row['tick'] in plan['diagnostic_snapshot_ticks']:
+                        row['observation_snapshot'] = snapshot(after, f'tick_{row["tick"]:03d}')
+                    diagnostic_rows.append(row)
                 trace.write(json.dumps(row) + '\n')
             result, endpoint = run_episode(env, obs, propose, deadline=deadline, cutoff=cutoff,
                                            gamma=plan['gamma_per_tick'], record_step=record)
@@ -87,6 +96,8 @@ def run(args, plan):
                       deadline_ticks=deadline, collection_cap_ticks=cutoff, action_owner=owner,
                       clipped_action_values=clipped_values, executed_action_values=8 * result['control_ticks'],
                       initial_observation=initial, endpoint_observation=snapshot(endpoint, 'endpoint'))
+        if diagnostic_rows:
+            result['failure_diagnosis'] = summarize_task_trace(diagnostic_rows)
         write_json(directory / 'episode.json', result)
         return result
 
@@ -204,6 +215,8 @@ def run(args, plan):
                   elapsed_seconds=time.monotonic() - started,
                   torch_peak_allocated_bytes=torch.cuda.max_memory_allocated(),
                   torch_peak_reserved_bytes=torch.cuda.max_memory_reserved(),
-                  scope=f'{len(report["episodes"])} nominal validation episodes from one policy, not a full M1 or final study')
+                  scope=('Selected existing validation failures; exploratory diagnosis, not a new performance estimate'
+                         if plan['purpose'] == 'failure_diagnosis' else
+                         f'{len(report["episodes"])} nominal validation episodes from one policy, not a full M1 or final study'))
     write_json(output / 'validation.json', report)
     print(json.dumps({'status': 'passed', 'control_ticks': used_ticks, 'output': str(output)}))

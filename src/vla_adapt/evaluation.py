@@ -52,7 +52,10 @@ def main(argv=None):
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--sft-checkpoint', type=Path, help='Action-expert checkpoint identified by --sft-manifest')
     parser.add_argument('--sft-manifest', type=Path, default=Path('manifests/insertion_sft_smoke_checkpoint.json'))
-    parser.add_argument('--validation-episodes', type=int, default=2)
+    cases = parser.add_mutually_exclusive_group()
+    cases.add_argument('--validation-episodes', type=int, default=2)
+    cases.add_argument('--failure-diagnosis', action='store_true',
+                       help='Inspect existing validation cases 200000/200009 with task metrics and extra images')
     parser.add_argument('--dry-run', action='store_true')
     args = parser.parse_args(argv)
     seeds = json.loads(Path('manifests/insertion_online_seeds.json').read_text())
@@ -61,11 +64,17 @@ def main(argv=None):
     values = [seed for group in groups for seed in group]
     assert len(values) == len(set(values))
     assert 1 <= args.validation_episodes <= len(seeds['splits']['validation'])
+    environment_seeds = (seeds['splits']['validation'][:args.validation_episodes]
+                         if not args.failure_diagnosis else [200000, 200009])
+    assert set(environment_seeds) <= set(seeds['splits']['validation'])
+    from .rollout_diagnostics import SNAPSHOT_TICKS
     pin = json.loads(args.sft_manifest.read_text()) if args.sft_checkpoint else None
-    plan = {'split': 'validation', 'environment_seeds': seeds['splits']['validation'][:args.validation_episodes],
+    plan = {'split': 'validation', 'environment_seeds': environment_seeds,
+            'purpose': 'failure_diagnosis' if args.failure_diagnosis else 'validation',
+            'diagnostic_snapshot_ticks': SNAPSHOT_TICKS if args.failure_diagnosis else [],
             'policy_seed_offset': seeds['policy_seed_offset'], 'deadline_ticks': contract['deadline_ticks'],
             'gamma_per_tick': contract['gamma_per_tick'],
-            'max_control_ticks': args.validation_episodes * contract['deadline_ticks'] + 10,
+            'max_control_ticks': len(environment_seeds) * contract['deadline_ticks'] + 10,
             'diagnostic_seeds': seeds['diagnostic_seeds'], 'test_episodes_run': 0,
             'policy': f'sft_step_{pin["step"]}' if pin else 'pi05_base',
             'sft_checkpoint': str(args.sft_checkpoint) if args.sft_checkpoint else None,

@@ -105,6 +105,11 @@ checkpoint through `--sft-checkpoint` and evaluates the same two validation seed
 at 500/1000, and ten shared validation seeds for both checkpoints and the base.
 The predeclared success/earlier-step rule chooses a provisional trained checkpoint.
 
+[Failure diagnosis](docs/failure_diagnosis.md) describes the offline trace analysis
+and `sbatch scripts/narval/diagnose_sft.sbatch`. The prepared job observes existing
+failure cases without training; Narval execution and native replay parity remain
+pending. Results and limits are in [the analysis report](reports/sft_failure_analysis.md).
+
 ## Agent instruction check
 
 Verifies that `AGENTS.md` is in sync with the agent-specific files, and that no
